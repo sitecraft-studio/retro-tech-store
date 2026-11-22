@@ -228,6 +228,9 @@
             line-height: 1.65;
         }
         .login-form { margin-top: 24px; }
+        .login-form .field + .field { margin-top: 14px; }
+        .login-form > .btn { margin-top: 18px; }
+        .login-form > .btn + .btn { margin-top: 10px; }
         .login-note {
             margin-top: 16px;
             padding: 12px 14px;
@@ -509,16 +512,56 @@
         .setup-banner strong { display: block; font-size: 12.5px; }
         .setup-banner p { margin-top: 4px; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
         .settings-panel { margin-top: 26px; }
-        .settings-form {
-            display: flex;
-            align-items: flex-start;
+        .settings-form { padding: 20px 22px; }
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
-            flex-wrap: wrap;
-            padding: 20px 22px;
         }
-        .settings-form .field { flex: 1 1 320px; }
-        .settings-form .btn { margin-top: 25px; }
-        .settings-form .form-status { flex: 0 0 100%; margin-top: 0; }
+        .settings-grid .field--full { grid-column: 1 / -1; }
+        .settings-subhead {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 13px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .settings-subhead::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+        .settings-subhead small {
+            order: 3;
+            color: var(--dim);
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+        .settings-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+        .settings-actions .form-status {
+            flex: 1 1 260px;
+            margin: 0;
+        }
+        .settings-actions .form-status.is-success {
+            animation: settings-status-pulse .55s var(--ease);
+        }
+        @keyframes settings-status-pulse {
+            0% { opacity: .35; transform: translateY(3px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
         .admin-grid {
             display: grid;
             grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
@@ -877,7 +920,10 @@
             .panel-head { padding: 17px 18px; }
             .product-form { padding: 18px; }
             .settings-form { padding: 18px; }
-            .settings-form .btn { width: 100%; margin-top: 0; }
+            .settings-grid { grid-template-columns: 1fr; }
+            .settings-subhead { flex-wrap: wrap; }
+            .settings-subhead small { order: 0; flex: 1 0 100%; }
+            .settings-actions .btn { width: 100%; }
             .login-card { padding: 26px 20px; }
             .list-toolbar { padding: 12px; }
             .search-box { flex: 1 1 100%; }
@@ -1370,13 +1416,17 @@
 
             <span class="eyebrow">Панель управления</span>
             <h1 id="loginTitle">Вход в админ-панель</h1>
-            <p class="login-sub">Введите пароль администратора, чтобы добавлять, редактировать и удалять товары магазина.</p>
+            <p class="login-sub" id="loginSub">Введите пароль администратора, чтобы добавлять, редактировать и удалять товары магазина.</p>
 
             <form class="login-form" id="loginForm" novalidate>
+                <div class="field" id="loginEmailField" hidden>
+                    <label for="adminEmail">Email</label>
+                    <input id="adminEmail" name="email" type="email" autocomplete="username" placeholder="Введите email администратора" required>
+                </div>
                 <div class="field">
                     <label for="adminPassword">Пароль</label>
                     <div class="password-wrap">
-                        <input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+                        <input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required>
                         <button class="password-toggle" id="togglePassword" type="button" aria-label="Показать пароль" aria-pressed="false">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
@@ -1389,7 +1439,23 @@
                 <button class="btn btn--primary btn--block" id="loginSubmit" type="submit">Войти</button>
             </form>
 
-            <div class="login-note" id="loginModeNote"></div>
+            <form class="login-form" id="firstPasswordForm" hidden novalidate>
+                <div class="field">
+                    <label for="firstPasswordInput">Новый пароль</label>
+                    <input id="firstPasswordInput" name="newPassword" type="password" autocomplete="new-password" placeholder="Минимум 8 символов" required>
+                    <span class="field-hint">Придумайте пароль, который будете использовать для входа.</span>
+                    <span class="field-error">Пароль — минимум 8 символов</span>
+                </div>
+                <div class="field">
+                    <label for="firstPasswordConfirm">Повторите пароль</label>
+                    <input id="firstPasswordConfirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Ещё раз" required>
+                    <span class="field-error">Пароли не совпадают</span>
+                </div>
+                <button class="btn btn--primary btn--block" id="firstPasswordSubmit" type="submit">Сохранить пароль</button>
+                <button class="btn btn--ghost btn--block" id="firstPasswordCancel" type="button">Отмена</button>
+                <p class="form-status" id="firstPasswordStatus" role="status" aria-live="polite"></p>
+            </form>
+
             <a class="back-link" href="index.html">← Вернуться в магазин</a>
         </section>
     </main>
@@ -1413,7 +1479,6 @@
                 </a>
 
                 <div class="header-actions">
-                    <span class="mode-badge" id="modeBadge">Демо-режим</span>
                     <a class="btn btn--glass btn--sm" href="index.html" target="_blank" rel="noopener">Открыть витрину ↗</a>
                     <button class="btn btn--glass btn--sm" id="logoutBtn" type="button">Выйти</button>
                 </div>
@@ -1425,7 +1490,7 @@
                 <div>
                     <span class="eyebrow">Управление каталогом</span>
                     <h1 id="adminTitle">Товары магазина</h1>
-                    <p>Добавляйте новые позиции, редактируйте цены и фото, удаляйте проданные. Витрина берёт товары из Firebase Firestore, а в демо-режиме — из локального хранилища браузера.</p>
+                    <p>Добавляйте новые позиции, редактируйте цены и фото, удаляйте проданные. Изменения появятся на витрине после её обновления.</p>
                 </div>
                 <div class="stats-grid" aria-label="Сводка по каталогу">
                     <div class="stat-card">
@@ -1447,31 +1512,100 @@
                 </div>
             </section>
 
-            <div class="setup-banner" id="setupBanner" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M12 8v5M12 16.5v.1"/>
-                </svg>
-                <div>
-                    <strong>Firebase ещё не подключён — включён демо-режим</strong>
-                    <p>Товары и фото сохраняются только в этом браузере. Вставьте ключи в файл firebase-config.js, включите Firestore и Storage, затем создайте администратора в Firebase Authentication. Подробности — в блоке «Как подключить Firebase» ниже.</p>
-                </div>
-            </div>
-
             <section class="panel settings-panel" aria-labelledby="settingsTitle">
                 <div class="panel-head">
                     <h2 id="settingsTitle">Настройки магазина</h2>
-                    <span class="panel-hint">Название видно на витрине</span>
+                    <span class="panel-hint">Название, контакты и соцсети видны на витрине</span>
                 </div>
                 <form class="settings-form" id="storeSettingsForm" novalidate>
-                    <div class="field">
-                        <label for="storeNameInput">Название магазина</label>
-                        <input id="storeNameInput" name="storeName" type="text" maxlength="40" placeholder="Ретро" required>
-                        <span class="field-hint">Показывается в шапке, подвале и заголовке вкладки. От 2 до 40 символов.</span>
-                        <span class="field-error">Введите название — от 2 до 40 символов</span>
+                    <div class="settings-grid">
+                        <div class="field field--full">
+                            <label for="storeNameInput">Название магазина</label>
+                            <input id="storeNameInput" name="storeName" type="text" maxlength="40" placeholder="Ретро" required>
+                            <span class="field-hint">Показывается в шапке, подвале и заголовке вкладки. От 2 до 40 символов.</span>
+                            <span class="field-error">Введите название — от 2 до 40 символов</span>
+                        </div>
+                        <div class="field">
+                            <label for="storePhoneInput">Телефон</label>
+                            <input id="storePhoneInput" name="storePhone" type="tel" maxlength="30" placeholder="8 926 221 7420" autocomplete="tel" required>
+                            <span class="field-hint">Показывается в контактах и подвале, ссылка открывает звонок.</span>
+                            <span class="field-error">Введите телефон — минимум 10 цифр</span>
+                        </div>
+                        <div class="field">
+                            <label for="storeEmailInput">Почта</label>
+                            <input id="storeEmailInput" name="storeEmail" type="email" maxlength="80" placeholder="hello@retro.ru" autocomplete="email" required>
+                            <span class="field-hint">Кнопка «Почта» откроет письмо на этот адрес.</span>
+                            <span class="field-error">Введите корректный email</span>
+                        </div>
+                        <div class="field field--full">
+                            <label for="storeAddressInput">Адрес</label>
+                            <input id="storeAddressInput" name="storeAddress" type="text" maxlength="120" placeholder="Ленинский проспект, 62/1" required>
+                            <span class="field-hint">Показывается в контактах, подвале и на главном экране.</span>
+                            <span class="field-error">Введите адрес — от 3 до 120 символов</span>
+                        </div>
+                        <div class="field field--full">
+                            <label for="storeHoursInput">Режим работы</label>
+                            <input id="storeHoursInput" name="storeHours" type="text" maxlength="80" placeholder="Ежедневно: 11:00–20:00" required>
+                            <span class="field-hint">Например, «Ежедневно: 11:00–20:00» или «Пн–Сб: 10:00–19:00».</span>
+                            <span class="field-error">Введите режим работы — от 3 до 80 символов</span>
+                        </div>
                     </div>
-                    <button class="btn btn--primary" id="storeNameSubmit" type="submit">Сохранить название</button>
-                    <p class="form-status" id="storeNameStatus" role="status" aria-live="polite"></p>
+
+                    <div class="settings-subhead">
+                        <span>Ссылки на соцсети</span>
+                        <small>Пустое поле скрывает ссылку на витрине</small>
+                    </div>
+
+                    <div class="settings-grid">
+                        <div class="field">
+                            <label for="storeTelegramInput">Telegram</label>
+                            <input id="storeTelegramInput" name="storeTelegram" type="text" maxlength="200" placeholder="https://t.me/retro" inputmode="url">
+                            <span class="field-hint">Ссылка или @username.</span>
+                            <span class="field-error">Введите ссылку или @username</span>
+                        </div>
+                        <div class="field">
+                            <label for="storeWhatsappInput">WhatsApp</label>
+                            <input id="storeWhatsappInput" name="storeWhatsapp" type="text" maxlength="200" placeholder="https://wa.me/79262217420" inputmode="url">
+                            <span class="field-hint">Ссылка или номер телефона.</span>
+                            <span class="field-error">Введите ссылку или номер</span>
+                        </div>
+                        <div class="field">
+                            <label for="storeVkInput">ВКонтакте</label>
+                            <input id="storeVkInput" name="storeVk" type="text" maxlength="200" placeholder="https://vk.com/retro" inputmode="url">
+                            <span class="field-hint">Ссылка или короткое имя сообщества.</span>
+                            <span class="field-error">Введите ссылку или имя сообщества</span>
+                        </div>
+                        <div class="field">
+                            <label for="storeMaxInput">MAX</label>
+                            <input id="storeMaxInput" name="storeMax" type="text" maxlength="200" placeholder="https://max.ru/..." inputmode="url">
+                            <span class="field-hint">Ссылка на профиль или канал в MAX.</span>
+                            <span class="field-error">Введите ссылку на MAX</span>
+                        </div>
+                    </div>
+
+                    <div class="settings-subhead">
+                        <span>Безопасность</span>
+                        <small>Пароль для входа в админку</small>
+                    </div>
+
+                    <div class="settings-grid">
+                        <div class="field">
+                            <label for="newAdminPassword">Новый пароль</label>
+                            <input id="newAdminPassword" name="newPassword" type="password" autocomplete="new-password" placeholder="Минимум 8 символов">
+                            <span class="field-hint">Оставьте пустым, если не хотите менять пароль.</span>
+                            <span class="field-error">Пароль — минимум 8 символов</span>
+                        </div>
+                        <div class="field">
+                            <label for="confirmAdminPassword">Повторите пароль</label>
+                            <input id="confirmAdminPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Ещё раз">
+                            <span class="field-error">Пароли не совпадают</span>
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button class="btn btn--primary" id="storeNameSubmit" type="submit">Сохранить настройки</button>
+                        <p class="form-status" id="storeNameStatus" role="status" aria-live="polite"></p>
+                    </div>
                 </form>
             </section>
 
@@ -1535,7 +1669,7 @@
                             <div class="field field--full">
                                 <label for="productDescription">Описание</label>
                                 <textarea id="productDescription" name="description" maxlength="400" rows="3" placeholder="Состояние, комплектация, особенности..."></textarea>
-                                <span class="field-hint">До 400 символов. На карточке показываются первые строки.</span>
+                                <span class="field-hint">Опишите состояние, комплектацию и особенности товара. До 400 символов.</span>
                             </div>
 
                             <div class="field field--full">
@@ -1554,7 +1688,7 @@
                                             </span>
                                         </label>
                                         <input id="productImage" name="imageFiles" type="file" accept="image/*" multiple class="sr-only">
-                                        <span class="field-hint">JPG, PNG или WebP до 12 МБ. Первое фото — обложка, остальные появятся в галерее карточки. Максимум 6 фото.</span>
+                                        <span class="field-hint">Загрузите до 6 фото. Первое фото будет обложкой. JPG, PNG или WebP до 12 МБ.</span>
                                         <span class="field-hint" id="imageCurrentNote" hidden></span>
                                         <div class="image-upload-actions">
                                             <button class="btn btn--ghost btn--sm" id="removeAllImagesBtn" type="button" hidden>Удалить все фото</button>
@@ -1655,45 +1789,6 @@
                 </section>
             </div>
 
-            <details class="setup-note">
-                <summary>Как подключить Firebase и защитить админку</summary>
-                <div class="setup-note-body">
-                    <ol>
-                        <li>Создайте проект на <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> (тариф Spark бесплатный).</li>
-                        <li>Включите Firestore Database в режиме Production, Storage и Authentication → Sign-in method → Email/Password.</li>
-                        <li>В Authentication → Users создайте администратора с email <code>admin@retro.ru</code>. Если нужен другой email, измените константу <code>ADMIN_EMAIL</code> в admin.html и email в правилах <code>allow write</code> ниже.</li>
-                        <li>Откройте Project settings → Your apps → Web <code>&lt;/&gt;</code>, скопируйте <code>firebaseConfig</code> и вставьте значения в файл <code>firebase-config.js</code>.</li>
-                        <li>В Firestore → Rules опубликуйте правила ниже. Они разрешают чтение каталога и названия магазина всем, а запись — только администратору.</li>
-                        <li>В Storage → Rules опубликуйте правила для загрузки фото. Читать фото смогут все, загружать — только администратор.</li>
-                    </ol>
-                    <pre>rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /products/{productId} {
-      allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == 'admin@retro.ru';
-    }
-    match /settings/{settingId} {
-      allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == 'admin@retro.ru';
-    }
-  }
-}</pre>
-                    <pre>rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /products/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == 'admin@retro.ru';
-    }
-  }
-}</pre>
-                    <p style="margin-top:12px">Для GitHub Pages добавьте домен <code>ВАШ_ЛОГИН.github.io</code> в Authentication → Settings → Authorized domains. Пароль демо-режима <code>admin123</code> работает только пока Firebase не настроен и не защищает реальные данные.</p>
-                </div>
-            </details>
         </main>
     </div>
 
@@ -1802,15 +1897,17 @@ service firebase.storage {
            -----------------------
            1. Создайте проект на https://console.firebase.google.com/.
            2. Включите Firestore Database (Production mode) и Storage.
-           3. Включите Authentication → Email/Password, создайте админа
-              admin@retro.ru и задайте надёжный пароль.
+           3. Включите Authentication → Email/Password, создайте
+              администратора и задайте надёжный пароль.
            4. Project settings → Your apps → Web: скопируйте firebaseConfig.
            5. Вставьте значения в firebase-config.js.
            6. Опубликуйте правила Firestore и Storage — они расписаны
               в комментариях внутри firebase-config.js.
+           7. Для GitHub Pages добавьте домен sitecraft-studio.github.io
+              в Authentication → Settings → Authorized domains.
 
-           Пока ключи не заполнены, работает демо-режим: товары и фото
-           хранятся в localStorage, пароль входа — admin123.
+           Пока ключи не заполнены, товары и фото хранятся в localStorage.
+           При первом входе админка попросит задать собственный пароль.
            ============================================================ */
 
         // Ключи Firebase хранятся в отдельном файле firebase-config.js.
@@ -1824,21 +1921,30 @@ service firebase.storage {
             appId: "ВСТАВЬТЕ_APP_ID"
         };
 
-        // Email администратора, созданного в Firebase Authentication.
-        // Пользователь вводит только пароль — email подставляется автоматически.
-        const ADMIN_EMAIL = 'admin@retro.ru';
-
-        // Пароль демо-режима. Работает только пока firebaseConfig не заполнен.
-        const DEMO_PASSWORD = 'admin123';
+        // Первичный пароль. При первом входе его нужно заменить на собственный.
+        const DEFAULT_DEMO_PASSWORD = 'admin123';
+        const DEMO_PASSWORD_KEY = 'retro_admin_password_hash_v1';
         const PRODUCTS_COLLECTION = 'products';
         const STORE_SETTINGS_COLLECTION = 'settings';
         const STORE_SETTINGS_DOC = 'store';
         const DEFAULT_STORE_NAME = 'Ретро';
+        const DEFAULT_STORE_SETTINGS = {
+            name: DEFAULT_STORE_NAME,
+            phone: '8 926 221 7420',
+            email: 'hello@retro.ru',
+            address: 'Ленинский проспект, 62/1',
+            hours: 'Ежедневно: 11:00–20:00',
+            telegram: 'https://t.me/',
+            whatsapp: 'https://wa.me/',
+            vk: 'https://vk.com/',
+            max: 'https://max.ru/'
+        };
         // Новые ключи демо-данных: старый каталог с техникой не показывается.
         const DEMO_STORAGE_KEY = 'retro_products_v2';
         const DEMO_SEED_MARKER = 'retro_products_seed_badges_v1';
         const DEMO_SESSION_KEY = 'sitecrafting_admin_demo_v1';
         const DEMO_STORE_NAME_KEY = 'retro_store_name_v2';
+        const DEMO_STORE_SETTINGS_KEY = 'retro_store_settings_v2';
         const FIREBASE_SDK_VERSION = '10.12.5';
         const PLACEHOLDER_MARKERS = ['ВСТАВЬТЕ', 'ВАШ_ПРОЕКТ', 'PASTE_', 'YOUR_'];
         const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
@@ -2156,7 +2262,7 @@ service firebase.storage {
         };
 
         const assertDemoWrite = () => {
-            throw new Error('Не удалось сохранить данные в браузере: закончилось место. Удалите старые фото или подключите Firebase Storage.');
+            throw new Error('Не удалось сохранить данные: закончилось место. Удалите старые фото и попробуйте снова.');
         };
 
         const readDemoProducts = () => {
@@ -2220,6 +2326,7 @@ service firebase.storage {
                 signInWithEmailAndPassword: authModule.signInWithEmailAndPassword,
                 onAuthStateChanged: authModule.onAuthStateChanged,
                 signOut: authModule.signOut,
+                updatePassword: authModule.updatePassword,
                 collection: firestoreModule.collection,
                 getDocs: firestoreModule.getDocs,
                 getDoc: firestoreModule.getDoc,
@@ -2265,29 +2372,36 @@ service firebase.storage {
 
         const getFriendlyError = (error) => {
             const code = error && error.code ? error.code : '';
-            if (code === 'permission-denied') return 'Нет доступа к данным. Проверьте правила Firestore и Storage: запись должна быть разрешена только администратору.';
+            if (code === 'permission-denied') return 'Нет доступа к данным. Войдите в админку заново.';
             if (code === 'unauthenticated') return 'Сессия истекла. Войдите в админку заново.';
-            if (code === 'unavailable') return 'Firebase временно недоступен. Проверьте интернет и попробуйте снова.';
-            if (code === 'failed-precondition') return 'Firebase не инициализирован или требует настройки. Проверьте проект Firebase.';
-            if (code === 'storage/unauthorized') return 'Storage не разрешает загрузку. Проверьте правила Storage и email администратора.';
+            if (code === 'unavailable') return 'Сервис временно недоступен. Проверьте интернет и попробуйте снова.';
+            if (code === 'failed-precondition') return 'Сервис ещё не готов к работе. Попробуйте позже.';
+            if (code === 'storage/unauthorized') return 'Нет доступа к загрузке фото. Войдите в админку заново.';
             if (code === 'storage/canceled') return 'Загрузка фото отменена.';
             if (code === 'storage/retry-limit-exceeded') return 'Не удалось загрузить фото: истекло время ожидания. Проверьте интернет и попробуйте снова.';
-            if (code === 'storage/unknown') return 'Storage вернул неизвестную ошибку. Проверьте, что Storage включён в проекте Firebase.';
+            if (code === 'storage/unknown') return 'Не удалось загрузить фото. Попробуйте ещё раз.';
             return error && error.message ? error.message : 'Неизвестная ошибка. Попробуйте ещё раз.';
         };
 
         /* ---------- Ссылки на элементы ---------- */
         const loginScreen = $('#loginScreen');
         const loginForm = $('#loginForm');
+        const loginTitle = $('#loginTitle');
+        const loginSub = $('#loginSub');
+        const loginEmailField = $('#loginEmailField');
+        const adminEmail = $('#adminEmail');
         const adminPassword = $('#adminPassword');
         const loginError = $('#loginError');
         const loginSubmit = $('#loginSubmit');
-        const loginModeNote = $('#loginModeNote');
         const togglePassword = $('#togglePassword');
+        const firstPasswordForm = $('#firstPasswordForm');
+        const firstPasswordInput = $('#firstPasswordInput');
+        const firstPasswordConfirm = $('#firstPasswordConfirm');
+        const firstPasswordSubmit = $('#firstPasswordSubmit');
+        const firstPasswordCancel = $('#firstPasswordCancel');
+        const firstPasswordStatus = $('#firstPasswordStatus');
         const adminApp = $('#adminApp');
         const logoutBtn = $('#logoutBtn');
-        const modeBadge = $('#modeBadge');
-        const setupBanner = $('#setupBanner');
         const productCount = $('#productCount');
         const productForm = $('#productForm');
         const addTitle = $('#addTitle');
@@ -2321,6 +2435,16 @@ service firebase.storage {
         const hiddenCount = $('#hiddenCount');
         const storeSettingsForm = $('#storeSettingsForm');
         const storeNameInput = $('#storeNameInput');
+        const storePhoneInput = $('#storePhoneInput');
+        const storeEmailInput = $('#storeEmailInput');
+        const storeAddressInput = $('#storeAddressInput');
+        const storeHoursInput = $('#storeHoursInput');
+        const storeTelegramInput = $('#storeTelegramInput');
+        const storeWhatsappInput = $('#storeWhatsappInput');
+        const storeVkInput = $('#storeVkInput');
+        const storeMaxInput = $('#storeMaxInput');
+        const newAdminPassword = $('#newAdminPassword');
+        const confirmAdminPassword = $('#confirmAdminPassword');
         const storeNameSubmit = $('#storeNameSubmit');
         const storeNameStatus = $('#storeNameStatus');
         const confirmModal = $('#confirmModal');
@@ -2337,16 +2461,136 @@ service firebase.storage {
         let categoryMode = 'all';
         let visibilityMode = 'all';
         let currentStoreName = DEFAULT_STORE_NAME;
+        let currentStoreSettings = { ...DEFAULT_STORE_SETTINGS };
         let isSaving = false;
         let isDeleting = false;
-        let isSavingStoreName = false;
+        let isSavingStoreSettings = false;
         let isTableAction = false;
         let currentUser = null;
 
-        /* ---------- Название магазина ---------- */
+        /* ---------- Настройки магазина ---------- */
         const sanitizeStoreName = (value) => {
             const name = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
             return name.length >= 2 ? name : DEFAULT_STORE_NAME;
+        };
+
+        const sanitizeLine = (value, max, fallback = '') => {
+            const text = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+            return text || fallback;
+        };
+
+        const sanitizeOptionalLine = (value, max, fallback = '') => {
+            if (value === undefined || value === null) return fallback;
+            return String(value).replace(/\s+/g, ' ').trim().slice(0, max);
+        };
+
+        const fallbackHash = (value) => {
+            let hash = 5381;
+            for (let index = 0; index < value.length; index += 1) {
+                hash = ((hash << 5) + hash + value.charCodeAt(index)) >>> 0;
+            }
+            return hash.toString(16);
+        };
+
+        const hashPassword = async (value) => {
+            const text = 'retro-admin:' + String(value);
+
+            try {
+                if (window.crypto && window.crypto.subtle) {
+                    const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+                    return 'sha256:' + Array.from(new Uint8Array(digest))
+                        .map((byte) => byte.toString(16).padStart(2, '0'))
+                        .join('');
+                }
+            } catch (error) {
+                console.warn('Не удалось вычислить защищённый хеш пароля:', error);
+            }
+
+            return 'fallback:' + fallbackHash(text);
+        };
+
+        const readDemoPasswordHash = () => {
+            try {
+                return localStorage.getItem(DEMO_PASSWORD_KEY) || '';
+            } catch (error) {
+                return '';
+            }
+        };
+
+        const saveDemoPassword = async (value) => {
+            const hash = await hashPassword(value);
+            localStorage.setItem(DEMO_PASSWORD_KEY, hash);
+            return hash;
+        };
+
+        const verifyDemoPassword = async (value) => {
+            const stored = readDemoPasswordHash();
+            if (!stored) return value === DEFAULT_DEMO_PASSWORD;
+            return stored === await hashPassword(value);
+        };
+
+        const hasCustomDemoPassword = () => Boolean(readDemoPasswordHash());
+
+        const sanitizeStoreSettings = (data = {}) => ({
+            name: sanitizeStoreName(data.name),
+            phone: sanitizeLine(data.phone, 30, DEFAULT_STORE_SETTINGS.phone),
+            email: sanitizeLine(data.email, 80, DEFAULT_STORE_SETTINGS.email),
+            address: sanitizeLine(data.address, 120, DEFAULT_STORE_SETTINGS.address),
+            hours: sanitizeLine(data.hours, 80, DEFAULT_STORE_SETTINGS.hours),
+            telegram: sanitizeOptionalLine(data.telegram, 300, DEFAULT_STORE_SETTINGS.telegram),
+            whatsapp: sanitizeOptionalLine(data.whatsapp, 300, DEFAULT_STORE_SETTINGS.whatsapp),
+            vk: sanitizeOptionalLine(data.vk, 300, DEFAULT_STORE_SETTINGS.vk),
+            max: sanitizeOptionalLine(data.max, 300, DEFAULT_STORE_SETTINGS.max)
+        });
+
+        const getPhoneDigits = (value) => String(value ?? '').replace(/\D/g, '');
+
+        const normalizeSocialUrl = (value, type) => {
+            let url = String(value ?? '').trim();
+            if (!url) return '';
+
+            const hasProtocol = /^https?:\/\//i.test(url);
+
+            if (type === 'telegram') {
+                if (url.startsWith('@')) url = 'https://t.me/' + url.slice(1);
+                else if (!hasProtocol && !url.includes('.')) url = 'https://t.me/' + url.replace(/^\/+/, '');
+            } else if (type === 'whatsapp') {
+                if (!hasProtocol && !url.includes('.')) {
+                    let digits = getPhoneDigits(url);
+                    if (digits.length === 11 && digits.startsWith('8')) digits = '7' + digits.slice(1);
+                    else if (digits.length === 10) digits = '7' + digits;
+                    if (digits) url = 'https://wa.me/' + digits;
+                }
+            } else if (type === 'vk' || type === 'max') {
+                if (!hasProtocol && !url.includes('.')) {
+                    const base = type === 'vk' ? 'https://vk.com/' : 'https://max.ru/';
+                    url = base + url.replace(/^@+/, '').replace(/^\/+/, '');
+                }
+            }
+
+            if (!/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+            return url;
+        };
+
+        const isValidHttpUrl = (value) => {
+            try {
+                const url = new URL(value);
+                return (url.protocol === 'http:' || url.protocol === 'https:') && Boolean(url.hostname);
+            } catch (error) {
+                return false;
+            }
+        };
+
+        const storeSettingsInputs = {
+            name: storeNameInput,
+            phone: storePhoneInput,
+            email: storeEmailInput,
+            address: storeAddressInput,
+            hours: storeHoursInput,
+            telegram: storeTelegramInput,
+            whatsapp: storeWhatsappInput,
+            vk: storeVkInput,
+            max: storeMaxInput
         };
 
         const applyStoreName = (value) => {
@@ -2365,6 +2609,18 @@ service firebase.storage {
             document.title = 'Админ-панель — ' + name;
         };
 
+        const applyStoreSettings = (value) => {
+            const settings = sanitizeStoreSettings(value);
+            currentStoreSettings = settings;
+            applyStoreName(settings.name);
+
+            Object.entries(storeSettingsInputs).forEach(([key, input]) => {
+                if (input && document.activeElement !== input) input.value = settings[key];
+            });
+
+            return settings;
+        };
+
         const readDemoStoreName = () => {
             try {
                 return sanitizeStoreName(localStorage.getItem(DEMO_STORE_NAME_KEY));
@@ -2374,37 +2630,50 @@ service firebase.storage {
             }
         };
 
-        const loadStoreName = async () => {
-            let name = DEFAULT_STORE_NAME;
+        const readDemoStoreSettings = () => {
+            const fallback = { ...DEFAULT_STORE_SETTINGS, name: readDemoStoreName() };
+
+            try {
+                const raw = localStorage.getItem(DEMO_STORE_SETTINGS_KEY);
+                if (!raw) return sanitizeStoreSettings(fallback);
+                const parsed = JSON.parse(raw);
+                return sanitizeStoreSettings({ ...fallback, ...parsed });
+            } catch (error) {
+                console.warn('Не удалось прочитать настройки магазина:', error);
+                return sanitizeStoreSettings(fallback);
+            }
+        };
+
+        const loadStoreSettings = async () => {
+            let settings = { ...DEFAULT_STORE_SETTINGS };
 
             if (isFirebaseConfigured()) {
                 try {
                     const { db, doc, getDoc } = await loadFirebase();
                     const snapshot = await getDoc(doc(db, STORE_SETTINGS_COLLECTION, STORE_SETTINGS_DOC));
-                    if (snapshot.exists()) name = sanitizeStoreName(snapshot.data().name);
+                    if (snapshot.exists()) {
+                        settings = sanitizeStoreSettings({ ...DEFAULT_STORE_SETTINGS, ...snapshot.data() });
+                    }
                 } catch (error) {
-                    console.warn('Не удалось загрузить название магазина из Firestore:', error);
+                    console.warn('Не удалось загрузить настройки магазина из Firestore:', error);
                 }
             } else {
-                name = readDemoStoreName();
+                settings = readDemoStoreSettings();
             }
 
-            applyStoreName(name);
-            if (storeNameInput && document.activeElement !== storeNameInput) {
-                storeNameInput.value = name;
-            }
-            return name;
+            applyStoreSettings(settings);
+            return settings;
         };
 
-        const setStoreNameStatus = (message, type = '') => {
+        const setStoreSettingsStatus = (message, type = '') => {
             if (!storeNameStatus) return;
             storeNameStatus.textContent = message;
             storeNameStatus.classList.toggle('is-error', type === 'error');
             storeNameStatus.classList.toggle('is-success', type === 'success');
         };
 
-        const setStoreNameSaving = (loading) => {
-            isSavingStoreName = loading;
+        const setStoreSettingsSaving = (loading) => {
+            isSavingStoreSettings = loading;
             if (!storeNameSubmit) return;
             storeNameSubmit.disabled = loading;
             storeNameSubmit.classList.toggle('is-loading', loading);
@@ -2414,26 +2683,15 @@ service firebase.storage {
         const updateModeUI = () => {
             const configured = isFirebaseConfigured();
 
-            if (modeBadge) {
-                modeBadge.textContent = configured ? 'Firebase подключён' : 'Демо-режим';
-                modeBadge.classList.toggle('mode-badge--demo', !configured);
-            }
-            if (setupBanner) setupBanner.hidden = configured;
-            if (loginModeNote) {
-                loginModeNote.innerHTML = configured
-                    ? `Вход через Firebase Authentication. Email администратора: <code>${escapeHtml(ADMIN_EMAIL)}</code>. Пароль — тот, который вы создали в Firebase.`
-                    : `Firebase ещё не настроен. Демо-пароль: <code>${DEMO_PASSWORD}</code>. Данные и фото сохраняются только в этом браузере.`;
-            }
+            if (loginEmailField) loginEmailField.hidden = !configured;
+            if (adminEmail) adminEmail.required = configured;
         };
 
         const updateTableNote = (visibleCount = products.length) => {
             if (!tableNote) return;
 
-            const configured = isFirebaseConfigured();
             const hasFilters = Boolean(searchQuery.trim()) || categoryMode !== 'all' || visibilityMode !== 'all';
-            const base = configured
-                ? 'Данные синхронизируются с Firebase Firestore и Storage. Изменения появятся на витрине после обновления index.html.'
-                : 'Демо-режим: товары и фото сохраняются в localStorage этого браузера. Витрина index.html на этом же домене увидит их после обновления.';
+            const base = 'Изменения появятся на витрине после её обновления.';
 
             if (hasFilters) {
                 tableNote.textContent = `Показано ${visibleCount} из ${products.length} товаров по выбранным условиям. ` + base;
@@ -2459,14 +2717,57 @@ service firebase.storage {
             loginSubmit.setAttribute('aria-busy', String(loading));
         };
 
+        const setFirstPasswordStatus = (message, type = '') => {
+            if (!firstPasswordStatus) return;
+            firstPasswordStatus.textContent = message;
+            firstPasswordStatus.classList.toggle('is-error', type === 'error');
+            firstPasswordStatus.classList.toggle('is-success', type === 'success');
+        };
+
+        const setFirstPasswordLoading = (loading) => {
+            if (!firstPasswordSubmit) return;
+            firstPasswordSubmit.disabled = loading;
+            firstPasswordSubmit.classList.toggle('is-loading', loading);
+            firstPasswordSubmit.setAttribute('aria-busy', String(loading));
+        };
+
         const showLogin = () => {
             if (loginScreen) loginScreen.hidden = false;
             if (adminApp) adminApp.hidden = true;
+            if (loginForm) loginForm.hidden = false;
+            if (firstPasswordForm) firstPasswordForm.hidden = true;
+            if (loginTitle) loginTitle.textContent = 'Вход в админ-панель';
+            if (loginSub) loginSub.textContent = 'Введите пароль администратора, чтобы добавлять, редактировать и удалять товары магазина.';
             if (adminPassword) adminPassword.value = '';
+            if (adminEmail) adminEmail.value = '';
+            if (firstPasswordInput) firstPasswordInput.value = '';
+            if (firstPasswordConfirm) firstPasswordConfirm.value = '';
             clearLoginError();
+            setFirstPasswordStatus('');
             setLoginLoading(false);
+            setFirstPasswordLoading(false);
+            updateModeUI();
             window.setTimeout(() => {
-                if (adminPassword) adminPassword.focus();
+                if (isFirebaseConfigured() && adminEmail) {
+                    adminEmail.focus();
+                } else if (adminPassword) {
+                    adminPassword.focus();
+                }
+            }, 80);
+        };
+
+        const showFirstPasswordSetup = () => {
+            if (loginForm) loginForm.hidden = true;
+            if (firstPasswordForm) firstPasswordForm.hidden = false;
+            if (loginTitle) loginTitle.textContent = 'Задайте новый пароль';
+            if (loginSub) loginSub.textContent = 'Первый вход: придумайте собственный пароль для админ-панели.';
+            if (firstPasswordInput) firstPasswordInput.value = '';
+            if (firstPasswordConfirm) firstPasswordConfirm.value = '';
+            clearFieldError(firstPasswordInput);
+            clearFieldError(firstPasswordConfirm);
+            setFirstPasswordStatus('');
+            window.setTimeout(() => {
+                if (firstPasswordInput) firstPasswordInput.focus();
             }, 80);
         };
 
@@ -2474,10 +2775,12 @@ service firebase.storage {
             const alreadyOpen = adminApp && !adminApp.hidden;
             if (loginScreen) loginScreen.hidden = true;
             if (adminApp) adminApp.hidden = false;
+            if (firstPasswordForm) firstPasswordForm.hidden = true;
+            if (loginForm) loginForm.hidden = false;
             updateModeUI();
 
             if (!alreadyOpen) {
-                loadStoreName();
+                loadStoreSettings();
                 loadProducts({ showLoading: true });
                 window.setTimeout(() => {
                     if (productName) productName.focus();
@@ -2796,7 +3099,15 @@ service firebase.storage {
                 if (loginSubmit && loginSubmit.disabled) return;
 
                 clearLoginError();
+                const configured = isFirebaseConfigured();
+                const email = adminEmail ? adminEmail.value.trim() : '';
                 const password = adminPassword ? adminPassword.value : '';
+
+                if (configured && !email) {
+                    setLoginError('Введите email администратора');
+                    if (adminEmail) adminEmail.focus();
+                    return;
+                }
 
                 if (!password) {
                     setLoginError('Введите пароль');
@@ -2807,16 +3118,21 @@ service firebase.storage {
                 setLoginLoading(true);
 
                 try {
-                    if (isFirebaseConfigured()) {
+                    if (configured) {
                         const { auth, signInWithEmailAndPassword } = await loadFirebase();
-                        const credential = await signInWithEmailAndPassword(auth, ADMIN_EMAIL, password);
+                        const credential = await signInWithEmailAndPassword(auth, email, password);
                         currentUser = credential.user;
                         showApp();
                     } else {
                         await new Promise((resolve) => window.setTimeout(resolve, 350));
-                        if (password !== DEMO_PASSWORD) {
-                            throw new Error('demo-invalid-password');
+                        const valid = await verifyDemoPassword(password);
+                        if (!valid) throw new Error('invalid-password');
+
+                        if (!hasCustomDemoPassword()) {
+                            showFirstPasswordSetup();
+                            return;
                         }
+
                         sessionStorage.setItem(DEMO_SESSION_KEY, '1');
                         showApp();
                     }
@@ -2824,18 +3140,16 @@ service firebase.storage {
                     console.error('Ошибка входа в админку:', error);
                     const code = error && error.code ? error.code : '';
 
-                    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found' || error.message === 'demo-invalid-password') {
-                        setLoginError(isFirebaseConfigured()
-                            ? 'Неверный пароль. Проверьте, что администратор создан в Firebase Authentication.'
-                            : 'Неверный пароль. Демо-пароль: admin123.');
+                    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-email' || error.message === 'invalid-password') {
+                        setLoginError('Неверный email или пароль. Попробуйте снова.');
                     } else if (code === 'auth/too-many-requests') {
                         setLoginError('Слишком много попыток. Подождите несколько минут и попробуйте снова.');
                     } else if (code === 'auth/network-request-failed') {
-                        setLoginError('Нет соединения с Firebase. Проверьте интернет и попробуйте снова.');
+                        setLoginError('Нет соединения. Проверьте интернет и попробуйте снова.');
                     } else if (code === 'auth/operation-not-allowed') {
-                        setLoginError('Вход по email/паролю отключён. Включите Email/Password в Firebase Authentication.');
+                        setLoginError('Вход временно недоступен. Попробуйте позже.');
                     } else {
-                        setLoginError('Не удалось войти. Проверьте firebaseConfig и подключение к интернету.');
+                        setLoginError('Не удалось войти. Проверьте соединение и попробуйте снова.');
                     }
 
                     if (adminPassword) adminPassword.select();
@@ -2845,8 +3159,72 @@ service firebase.storage {
             });
         }
 
+        if (firstPasswordForm) {
+            firstPasswordForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                if (firstPasswordSubmit && firstPasswordSubmit.disabled) return;
+
+                const password = firstPasswordInput ? firstPasswordInput.value : '';
+                const confirmation = firstPasswordConfirm ? firstPasswordConfirm.value : '';
+                let valid = true;
+
+                if (password.length < 8) {
+                    setFieldError(firstPasswordInput, 'Пароль — минимум 8 символов');
+                    valid = false;
+                } else if (password === DEFAULT_DEMO_PASSWORD) {
+                    setFieldError(firstPasswordInput, 'Придумайте пароль, отличный от первичного');
+                    valid = false;
+                } else {
+                    clearFieldError(firstPasswordInput);
+                }
+
+                if (confirmation !== password || !confirmation) {
+                    setFieldError(firstPasswordConfirm, 'Пароли не совпадают');
+                    valid = false;
+                } else {
+                    clearFieldError(firstPasswordConfirm);
+                }
+
+                if (!valid) {
+                    setFirstPasswordStatus('Проверьте поля.', 'error');
+                    return;
+                }
+
+                setFirstPasswordStatus('Сохраняем пароль…');
+                setFirstPasswordLoading(true);
+
+                try {
+                    await saveDemoPassword(password);
+                    sessionStorage.setItem(DEMO_SESSION_KEY, '1');
+                    setFirstPasswordStatus('Пароль сохранён.', 'success');
+                    showApp();
+                } catch (error) {
+                    console.error('Не удалось сохранить пароль:', error);
+                    setFirstPasswordStatus('Не удалось сохранить пароль. Попробуйте ещё раз.', 'error');
+                } finally {
+                    setFirstPasswordLoading(false);
+                }
+            });
+        }
+
+        if (firstPasswordCancel) {
+            firstPasswordCancel.addEventListener('click', showLogin);
+        }
+
+        [firstPasswordInput, firstPasswordConfirm].forEach((input) => {
+            if (!input) return;
+            input.addEventListener('input', () => {
+                clearFieldError(input);
+                setFirstPasswordStatus('');
+            });
+        });
+
         if (adminPassword) {
             adminPassword.addEventListener('input', clearLoginError);
+        }
+
+        if (adminEmail) {
+            adminEmail.addEventListener('input', clearLoginError);
         }
 
         if (togglePassword && adminPassword) {
@@ -2885,9 +3263,10 @@ service firebase.storage {
             updateModeUI();
 
             if (!isFirebaseConfigured()) {
-                if (sessionStorage.getItem(DEMO_SESSION_KEY) === '1') {
+                if (sessionStorage.getItem(DEMO_SESSION_KEY) === '1' && hasCustomDemoPassword()) {
                     showApp();
                 } else {
+                    sessionStorage.removeItem(DEMO_SESSION_KEY);
                     showLogin();
                 }
                 return;
@@ -2904,55 +3283,215 @@ service firebase.storage {
                     }
                 });
             } catch (error) {
-                console.error('Не удалось инициализировать Firebase Auth:', error);
-                setLoginError('Не удалось подключиться к Firebase. Проверьте firebaseConfig и интернет.');
+                console.error('Не удалось инициализировать вход:', error);
+                setLoginError('Не удалось подключиться. Проверьте интернет и попробуйте снова.');
                 showLogin();
             }
         };
 
-        /* ---------- Сохранение названия магазина ---------- */
-        if (storeSettingsForm) {
-            if (storeNameInput) {
-                storeNameInput.addEventListener('input', () => {
-                    clearFieldError(storeNameInput);
-                    setStoreNameStatus('');
-                });
+        /* ---------- Сохранение настроек магазина ---------- */
+        const readStoreSettingsForm = () => ({
+            name: storeNameInput ? storeNameInput.value : '',
+            phone: storePhoneInput ? storePhoneInput.value : '',
+            email: storeEmailInput ? storeEmailInput.value : '',
+            address: storeAddressInput ? storeAddressInput.value : '',
+            hours: storeHoursInput ? storeHoursInput.value : '',
+            telegram: storeTelegramInput ? storeTelegramInput.value : '',
+            whatsapp: storeWhatsappInput ? storeWhatsappInput.value : '',
+            vk: storeVkInput ? storeVkInput.value : '',
+            max: storeMaxInput ? storeMaxInput.value : ''
+        });
+
+        const validateStoreSettings = (settings) => {
+            let isValid = true;
+
+            const name = settings.name.replace(/\s+/g, ' ').trim();
+            if (name.length < 2 || name.length > 40) {
+                setFieldError(storeNameInput, 'Введите название — от 2 до 40 символов');
+                isValid = false;
+            } else {
+                clearFieldError(storeNameInput);
             }
+
+            const phoneDigits = getPhoneDigits(settings.phone);
+            if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+                setFieldError(storePhoneInput, 'Введите телефон — минимум 10 цифр');
+                isValid = false;
+            } else {
+                clearFieldError(storePhoneInput);
+            }
+
+            const email = settings.email.trim();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 80) {
+                setFieldError(storeEmailInput, 'Введите корректный email');
+                isValid = false;
+            } else {
+                clearFieldError(storeEmailInput);
+            }
+
+            const address = settings.address.replace(/\s+/g, ' ').trim();
+            if (address.length < 3 || address.length > 120) {
+                setFieldError(storeAddressInput, 'Введите адрес — от 3 до 120 символов');
+                isValid = false;
+            } else {
+                clearFieldError(storeAddressInput);
+            }
+
+            const hours = settings.hours.replace(/\s+/g, ' ').trim();
+            if (hours.length < 3 || hours.length > 80) {
+                setFieldError(storeHoursInput, 'Введите режим работы — от 3 до 80 символов');
+                isValid = false;
+            } else {
+                clearFieldError(storeHoursInput);
+            }
+
+            const socialFields = [
+                ['telegram', storeTelegramInput, 'Введите ссылку или @username'],
+                ['whatsapp', storeWhatsappInput, 'Введите ссылку или номер'],
+                ['vk', storeVkInput, 'Введите ссылку или имя сообщества'],
+                ['max', storeMaxInput, 'Введите ссылку на MAX']
+            ];
+
+            socialFields.forEach(([key, input, message]) => {
+                const raw = settings[key].trim();
+                if (!raw) {
+                    clearFieldError(input);
+                    return;
+                }
+                if (!isValidHttpUrl(normalizeSocialUrl(raw, key))) {
+                    setFieldError(input, message);
+                    isValid = false;
+                } else {
+                    clearFieldError(input);
+                }
+            });
+
+            return isValid;
+        };
+
+        const validatePasswordChange = () => {
+            const password = newAdminPassword ? newAdminPassword.value : '';
+            const confirmation = confirmAdminPassword ? confirmAdminPassword.value : '';
+
+            if (!password && !confirmation) {
+                clearFieldError(newAdminPassword);
+                clearFieldError(confirmAdminPassword);
+                return { valid: true, password: '' };
+            }
+
+            let valid = true;
+
+            if (password.length < 8) {
+                setFieldError(newAdminPassword, 'Пароль — минимум 8 символов');
+                valid = false;
+            } else if (!isFirebaseConfigured() && password === DEFAULT_DEMO_PASSWORD) {
+                setFieldError(newAdminPassword, 'Придумайте пароль, отличный от первичного');
+                valid = false;
+            } else {
+                clearFieldError(newAdminPassword);
+            }
+
+            if (confirmation !== password || !confirmation) {
+                setFieldError(confirmAdminPassword, 'Пароли не совпадают');
+                valid = false;
+            } else {
+                clearFieldError(confirmAdminPassword);
+            }
+
+            return { valid, password };
+        };
+
+        if (storeSettingsForm) {
+            Object.values(storeSettingsInputs).forEach((input) => {
+                if (!input) return;
+                input.addEventListener('input', () => {
+                    clearFieldError(input);
+                    setStoreSettingsStatus('');
+                });
+            });
+
+            [newAdminPassword, confirmAdminPassword].forEach((input) => {
+                if (!input) return;
+                input.addEventListener('input', () => {
+                    clearFieldError(input);
+                    setStoreSettingsStatus('');
+                });
+            });
 
             storeSettingsForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
-                if (isSavingStoreName) return;
+                if (isSavingStoreSettings) return;
 
-                const rawName = storeNameInput ? storeNameInput.value.replace(/\s+/g, ' ').trim() : '';
-                if (rawName.length < 2 || rawName.length > 40) {
-                    setFieldError(storeNameInput, 'Введите название — от 2 до 40 символов');
-                    if (storeNameInput) storeNameInput.focus();
+                const rawSettings = readStoreSettingsForm();
+                const passwordChange = validatePasswordChange();
+
+                if (!validateStoreSettings(rawSettings) || !passwordChange.valid) {
+                    const firstInvalid = storeSettingsForm.querySelector('.field.is-invalid input');
+                    if (firstInvalid) firstInvalid.focus();
+                    setStoreSettingsStatus('Проверьте выделенные поля.', 'error');
                     return;
                 }
 
-                clearFieldError(storeNameInput);
-                setStoreNameSaving(true);
-                setStoreNameStatus('Сохраняем название…');
+                const settings = {
+                    name: sanitizeStoreName(rawSettings.name),
+                    phone: sanitizeLine(rawSettings.phone, 30, DEFAULT_STORE_SETTINGS.phone),
+                    email: sanitizeLine(rawSettings.email, 80, DEFAULT_STORE_SETTINGS.email),
+                    address: sanitizeLine(rawSettings.address, 120, DEFAULT_STORE_SETTINGS.address),
+                    hours: sanitizeLine(rawSettings.hours, 80, DEFAULT_STORE_SETTINGS.hours),
+                    telegram: normalizeSocialUrl(rawSettings.telegram, 'telegram'),
+                    whatsapp: normalizeSocialUrl(rawSettings.whatsapp, 'whatsapp'),
+                    vk: normalizeSocialUrl(rawSettings.vk, 'vk'),
+                    max: normalizeSocialUrl(rawSettings.max, 'max')
+                };
+
+                setStoreSettingsSaving(true);
+                setStoreSettingsStatus('Сохраняем настройки…');
 
                 try {
+                    if (passwordChange.password) {
+                        if (isFirebaseConfigured()) {
+                            const { updatePassword } = await loadFirebase();
+                            if (!currentUser) throw new Error('auth/requires-recent-login');
+                            await updatePassword(currentUser, passwordChange.password);
+                        } else {
+                            await saveDemoPassword(passwordChange.password);
+                        }
+                    }
+
                     if (isFirebaseConfigured()) {
                         const { db, doc, setDoc, serverTimestamp } = await loadFirebase();
                         await setDoc(doc(db, STORE_SETTINGS_COLLECTION, STORE_SETTINGS_DOC), {
-                            name: rawName,
+                            ...settings,
                             updatedAt: serverTimestamp()
                         }, { merge: true });
                     } else {
-                        localStorage.setItem(DEMO_STORE_NAME_KEY, rawName);
+                        localStorage.setItem(DEMO_STORE_SETTINGS_KEY, JSON.stringify(settings));
+                        localStorage.setItem(DEMO_STORE_NAME_KEY, settings.name);
                     }
 
-                    applyStoreName(rawName);
-                    if (storeNameInput) storeNameInput.value = rawName;
-                    setStoreNameStatus('Название сохранено. Обновите витрину, чтобы увидеть изменения.', 'success');
+                    applyStoreSettings(settings);
+                    if (newAdminPassword) newAdminPassword.value = '';
+                    if (confirmAdminPassword) confirmAdminPassword.value = '';
+                    clearFieldError(newAdminPassword);
+                    clearFieldError(confirmAdminPassword);
+
+                    setStoreSettingsStatus(
+                        passwordChange.password
+                            ? 'Настройки и пароль сохранены. Обновите витрину, чтобы увидеть изменения.'
+                            : 'Настройки сохранены. Обновите витрину, чтобы увидеть изменения.',
+                        'success'
+                    );
                 } catch (error) {
-                    console.error('Не удалось сохранить название магазина:', error);
-                    setStoreNameStatus('Не удалось сохранить: ' + getFriendlyError(error), 'error');
+                    console.error('Не удалось сохранить настройки магазина:', error);
+                    const code = error && error.code ? error.code : '';
+                    const message = code === 'auth/requires-recent-login'
+                        ? 'Войдите в админку заново и повторите смену пароля.'
+                        : code === 'auth/weak-password'
+                            ? 'Пароль слишком простой. Придумайте более надёжный.'
+                            : getFriendlyError(error);
+                    setStoreSettingsStatus('Не удалось сохранить: ' + message, 'error');
                 } finally {
-                    setStoreNameSaving(false);
+                    setStoreSettingsSaving(false);
                 }
             });
         }
@@ -3123,7 +3662,7 @@ service firebase.storage {
                 renderTableError(getFriendlyError(error));
                 products = [];
                 updateStats();
-                if (tableNote) tableNote.textContent = 'Не удалось загрузить список. Проверьте настройки Firebase и нажмите «Обновить».';
+                if (tableNote) tableNote.textContent = 'Не удалось загрузить список. Нажмите «Обновить» или обновите страницу.';
             }
         };
 
@@ -3398,9 +3937,7 @@ service firebase.storage {
                             continue;
                         }
 
-                        setUploadStatus(isFirebaseConfigured()
-                            ? `Сжимаем и загружаем фото ${index + 1} из ${imageEntries.length} в Firebase Storage…`
-                            : `Сжимаем и сохраняем фото ${index + 1} из ${imageEntries.length} в браузере…`);
+                        setUploadStatus(`Сжимаем и загружаем фото ${index + 1} из ${imageEntries.length}…`);
                         imageUrls.push(await uploadProductImage(entry.file));
                     }
 
@@ -3418,8 +3955,8 @@ service firebase.storage {
 
                     resetProductFormState({ keepStatus: true });
                     setFormStatus(wasEditing
-                        ? 'Товар «' + editedName + '» обновлён. Изменения появятся на витрине после обновления index.html.'
-                        : 'Товар добавлен. Он уже в списке и появится на витрине после обновления index.html.', 'success');
+                        ? 'Товар «' + editedName + '» обновлён. Изменения появятся на витрине после её обновления.'
+                        : 'Товар добавлен. Он уже в списке и появится на витрине после её обновления.', 'success');
                     await loadProducts({ showLoading: false });
                     if (productName) productName.focus();
                 } catch (error) {
@@ -3625,11 +4162,7 @@ service firebase.storage {
         });
 
         /* ---------- Запуск ---------- */
-        console.info(
-            isFirebaseConfigured()
-                ? 'Ретро Админ: Firebase настроен, вход через Firebase Authentication.'
-                : 'Ретро Админ: Firebase не настроен, включён демо-режим (пароль admin123).'
-        );
+        console.info('Ретро Админ: панель управления готова.');
 
         renderImageGallery();
         initAuth();

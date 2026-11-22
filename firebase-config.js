@@ -61,9 +61,10 @@
            }
          }
 
-  11. Если сайт размещён на GitHub Pages, добавьте домен
-      ВАШ_ЛОГИН.github.io в Authentication → Settings →
-      Authorized domains.
+  11. Для работы на GitHub Pages добавьте домен
+      sitecraft-studio.github.io в Firebase Authentication →
+      Settings → Authorized domains. Если у сайта будет свой
+      домен, добавьте и его (например, retro-store.ru).
 
    Пока значения ниже остаются заглушками, сайт работает
    в демо-режиме: товары и фото хранятся в localStorage браузера.
@@ -72,10 +73,17 @@
    ============================================================ */
 
 window.RETRO_FIREBASE_CONFIG = {
+    // Вставьте значения из Firebase Console → Project settings → Your apps → Web.
+    // apiKey — ключ веб-приложения (не секрет, доступ защищают правила).
     apiKey: "ВСТАВЬТЕ_API_KEY",
+    // authDomain — домен проекта, обычно ВАШ_ПРОЕКТ.firebaseapp.com.
     authDomain: "ВАШ_ПРОЕКТ.firebaseapp.com",
+    // projectId — идентификатор проекта Firebase.
     projectId: "ВАШ_ПРОЕКТ",
+    // storageBucket — бакет для фотографий товаров.
     storageBucket: "ВАШ_ПРОЕКТ.firebasestorage.app",
+    // messagingSenderId — идентификатор отправителя из firebaseConfig.
     messagingSenderId: "ВСТАВЬТЕ_SENDER_ID",
+    // appId — идентификатор веб-приложения.
     appId: "ВСТАВЬТЕ_APP_ID"
 };

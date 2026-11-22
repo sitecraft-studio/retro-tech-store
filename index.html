@@ -1804,7 +1804,7 @@
             .hero-stats { margin-top: 34px; }
             .logo-name { max-width: 150px; font-size: 13px; }
             .stat { padding-right: 16px; margin-right: 16px; }
-            .stat strong { font-size: 19px; }
+            .stat strong { font-size: 19px; min-height: 2.2em; }
             .stat span { font-size: 9.5px; }
             .hero-visual { min-height: 470px; margin-top: 4px; }
             .hero-glow { width: 390px; height: 390px; }
@@ -2832,6 +2832,87 @@
         .product-card:hover .product-view-hint,
         .product-media:focus-visible .product-view-hint { opacity: 1; transform: translateY(0); }
 
+        /* ---------- Контакты и подвал: мягкие ховеры ---------- */
+        .contact-item { transition: transform .3s var(--ease); }
+        .contact-item:hover { transform: translateX(3px); }
+        .contact-icon { transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+        .contact-item:hover .contact-icon { transform: rotate(-6deg) scale(1.06); }
+        .social-link:hover {
+            transform: translateY(-4px) rotate(-3deg);
+            box-shadow: 0 12px 26px rgba(76, 40, 150, .16);
+        }
+        .footer-col a {
+            display: inline-block;
+            transition: color .2s, transform .25s var(--ease);
+        }
+        .footer-col a:hover { transform: translateX(4px); }
+        .footer-bottom-links a {
+            display: inline-block;
+            transition: color .2s, transform .25s var(--ease);
+        }
+        .footer-bottom-links a:hover { transform: translateY(-2px); }
+
+        /* ---------- Живой герой ---------- */
+        .hero-glow { animation: glow-breathe 8s ease-in-out infinite; }
+        @keyframes glow-breathe {
+            0%, 100% { transform: scale(1); opacity: .82; }
+            50% { transform: scale(1.07); opacity: 1; }
+        }
+        .hero-ring { animation: ring-drift 24s linear infinite; }
+        @keyframes ring-drift { to { transform: rotate(360deg); } }
+        .hero-vinyl { animation: vinyl-float 8s ease-in-out infinite; }
+        @keyframes vinyl-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        /* ---------- Плавающие иконки ---------- */
+        .category-tile-icon svg,
+        .product-icon { animation: icon-float 6.5s ease-in-out infinite; }
+        .category-tile:nth-child(2n) .category-tile-icon svg,
+        .product-card:nth-child(2n) .product-icon { animation-delay: -2.1s; }
+        .category-tile:nth-child(3n) .category-tile-icon svg,
+        .product-card:nth-child(3n) .product-icon { animation-delay: -4.2s; }
+        @keyframes icon-float {
+            0%, 100% { translate: 0 0; }
+            50% { translate: 0 -4px; }
+        }
+
+        /* ---------- Линия над заголовком ---------- */
+        .eyebrow:not(.eyebrow--dot)::before {
+            transform-origin: left center;
+            animation: eyebrow-line .9s var(--ease) both;
+        }
+        @keyframes eyebrow-line {
+            from { transform: scaleX(0); opacity: 0; }
+            to { transform: scaleX(1); opacity: .8; }
+        }
+
+        /* ---------- Успешная заявка ---------- */
+        .form-success.is-visible .success-icon { animation: success-pop .55s var(--ease) both; }
+        @keyframes success-pop {
+            0% { transform: scale(.78); opacity: .3; }
+            65% { transform: scale(1.06); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .form-success.is-visible .success-icon svg path {
+            stroke-dasharray: 26;
+            stroke-dashoffset: 26;
+            animation: check-draw .65s .18s var(--ease) forwards;
+        }
+        @keyframes check-draw { to { stroke-dashoffset: 0; } }
+
+        /* ---------- Счётчики фильтров ---------- */
+        .filter-count.is-pop { animation: count-pop .38s var(--ease); }
+        @keyframes count-pop {
+            0% { transform: scale(.72); }
+            60% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+
+        /* ---------- Скрытые соцсети ---------- */
+        [hidden] { display: none !important; }
+
         /* ---------- Кнопка наверх ---------- */
         .to-top {
             position: fixed;
@@ -2913,7 +2994,19 @@
             .hero-spark,
             .vinyl-grooves,
             .hero h1 .accent,
-            .eyebrow--dot::before { animation: none !important; }
+            .eyebrow--dot::before,
+            .hero-glow,
+            .hero-ring,
+            .hero-vinyl,
+            .category-tile-icon svg,
+            .product-icon,
+            .eyebrow:not(.eyebrow--dot)::before,
+            .form-success.is-visible .success-icon,
+            .filter-count { animation: none !important; }
+            .form-success.is-visible .success-icon svg path {
+                animation: none !important;
+                stroke-dashoffset: 0 !important;
+            }
             .hero-spark { opacity: .65; }
             .hero-glow,
             .hero-ring,
@@ -2943,7 +3036,7 @@
 
     </style>
 
-    <script type="application/ld+json">
+    <script type="application/ld+json" id="storeJsonLd">
     {
         "@context": "https://schema.org",
         "@type": "Store",
@@ -3021,7 +3114,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
 
-            <a class="header-max" href="https://max.ru/" target="_blank" rel="noopener noreferrer" aria-label="Ссылка на MAX - Ретро на Ленинском" title="Ссылка на MAX - Ретро на Ленинском">
+            <a class="header-max" href="https://max.ru/" target="_blank" rel="noopener noreferrer" data-social="max" aria-label="Ссылка на MAX - Ретро на Ленинском" title="Ссылка на MAX - Ретро на Ленинском">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-4.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 15V9.5l3.5 3.5 3.5-3.5V15"/></svg>
                 <span>MAX</span>
             </a>
@@ -3038,7 +3131,7 @@
         <a href="#how">Как это работает</a>
         <a href="#guarantee">Комиссия</a>
         <a href="#contact">Контакты</a>
-        <a href="https://max.ru/" target="_blank" rel="noopener noreferrer">Ссылка на MAX - Ретро на Ленинском <span>Мессенджер</span></a>
+        <a href="https://max.ru/" target="_blank" rel="noopener noreferrer" data-social="max">Ссылка на MAX - Ретро на Ленинском <span>Мессенджер</span></a>
         <a class="btn btn--primary btn--block" href="#contact">
             Связаться
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -3069,15 +3162,15 @@
 
                     <div class="hero-stats">
                         <div class="stat">
-                            <strong>11:00–20:00</strong>
-                            <span>ежедневно, без выходных</span>
+                            <strong data-contact-hours-short>11:00–20:00</strong>
+                            <span data-contact-hours-note>ежедневно, без выходных</span>
                         </div>
                         <div class="stat">
                             <strong>Комиссия</strong>
                             <span>покупаем и принимаем вещи</span>
                         </div>
                         <div class="stat">
-                            <strong>Ленинский 62/1</strong>
+                            <strong data-contact-address-short>Ленинский 62/1</strong>
                             <span>вход со двора</span>
                         </div>
                     </div>
@@ -3284,7 +3377,7 @@
                         Цены обновлены сегодня
                     </span>
                 </div>
-                <p class="catalog-mode" id="catalogMode" hidden></p>
+
 
                 <div class="product-grid" id="productGrid" aria-busy="true">
                     <div class="catalog-state" data-state="loading">
@@ -3329,7 +3422,7 @@
                             <span class="step-num">02</span>
                         </div>
                         <h3>Приходите в магазин</h3>
-                        <p>Ленинский проспект, 62/1, вход со двора. Покажем вещь, расскажем её историю и поможем с выбором.</p>
+                        <p><span data-contact-address>Ленинский проспект, 62/1</span>, вход со двора. Покажем вещь, расскажем её историю и поможем с выбором.</p>
                         <span class="step-line"></span>
                     </article>
 
@@ -3376,8 +3469,8 @@
                             </span>
                             <div>
                                 <small>Телефон</small>
-                                <a href="tel:+79262217420">8 926 221 7420</a>
-                                <span>Ежедневно с 11:00 до 20:00</span>
+                                <a href="tel:+79262217420" data-contact-phone-link data-contact-phone>8 926 221 7420</a>
+                                <span data-contact-hours>Ежедневно: 11:00–20:00</span>
                             </div>
                         </div>
 
@@ -3387,7 +3480,7 @@
                             </span>
                             <div>
                                 <small>Почта</small>
-                                <a href="mailto:hello@retro.ru">hello@retro.ru</a>
+                                <a href="mailto:hello@retro.ru" data-contact-email-link data-contact-email>hello@retro.ru</a>
                                 <span>Ответим в течение рабочего дня</span>
                             </div>
                         </div>
@@ -3398,7 +3491,7 @@
                             </span>
                             <div>
                                 <small>Адрес</small>
-                                <strong>Ленинский проспект, 62/1</strong>
+                                <strong data-contact-address>Ленинский проспект, 62/1</strong>
                                 <span>Вход со двора между 10 и 11 подъездом</span>
                             </div>
                         </div>
@@ -3409,33 +3502,33 @@
                             </span>
                             <div>
                                 <small>Режим работы</small>
-                                <strong>Ежедневно: 11:00–20:00</strong>
-                                <span>Без выходных и перерыва на обед</span>
+                                <strong data-contact-hours>Ежедневно: 11:00–20:00</strong>
+                                <span data-contact-hours-detail>Без выходных и перерыва на обед</span>
                             </div>
                         </div>
 
-                        <div class="contact-item">
+                        <div class="contact-item" data-social-item="max">
                             <span class="contact-icon">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-4.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 15V9.5l3.5 3.5 3.5-3.5V15"/></svg>
                             </span>
                             <div>
                                 <small>MAX</small>
-                                <a href="https://max.ru/" target="_blank" rel="noopener noreferrer">Ссылка на MAX - Ретро на Ленинском</a>
+                                <a href="https://max.ru/" target="_blank" rel="noopener noreferrer" data-social="max">Ссылка на MAX - Ретро на Ленинском</a>
                             </div>
                         </div>
                     </div>
 
-                    <div class="socials" aria-label="Мы в социальных сетях">
-                        <a class="social-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                    <div class="socials" data-socials aria-label="Мы в социальных сетях">
+                        <a class="social-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" data-social="telegram" aria-label="Telegram">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 4-4 16-6.5-5L21 4Z"/><path d="m21 4-10.5 11v5l3-3.5"/><path d="m21 4-16 7 5.5 2"/></svg>
                         </a>
-                        <a class="social-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                        <a class="social-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" data-social="whatsapp" aria-label="WhatsApp">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.5L4 20l1-4a8.4 8.4 0 1 1 15.5-4.4Z"/><path d="M8.8 8.6c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.3 1.6 2.2 2.1.2.1.4.1.6-.1l.6-.6c.2-.2.4-.2.6-.1l1.7.8c.2.1.4.2.4.5 0 .7-.4 1.5-1 1.8-.5.3-1.3.4-2.1.2-1.9-.5-3.7-1.8-4.9-3.6-.6-.9-.9-1.8-.8-2.6 0-.6.3-1.2.6-1.6Z"/></svg>
                         </a>
-                        <a class="social-link" href="https://vk.com/" target="_blank" rel="noopener noreferrer" aria-label="ВКонтакте">
+                        <a class="social-link" href="https://vk.com/" target="_blank" rel="noopener noreferrer" data-social="vk" aria-label="ВКонтакте">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c.4 5 3.1 8 8 8h1v-3c1.5.3 2.6 1.2 3.3 3H19c-.5-2.4-2-4-3.4-4.6 1.2-.7 2.5-2.1 2.9-3.4h-2.7c-.4 1.3-1.5 2.6-2.8 2.9V8h-1v4.2C10.5 11.8 9.2 9.9 9 8H4Z"/></svg>
                         </a>
-                        <a class="social-link" href="https://max.ru/" target="_blank" rel="noopener noreferrer" aria-label="Ссылка на MAX - Ретро на Ленинском" title="Ссылка на MAX - Ретро на Ленинском">
+                        <a class="social-link" href="https://max.ru/" target="_blank" rel="noopener noreferrer" data-social="max" aria-label="Ссылка на MAX - Ретро на Ленинском" title="Ссылка на MAX - Ретро на Ленинском">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-4.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 15V9.5l3.5 3.5 3.5-3.5V15"/></svg>
                         </a>
                     </div>
@@ -3464,7 +3557,7 @@
                                 <label for="contactDelivery">Как вам удобнее?</label>
                                 <select id="contactDelivery" name="delivery" required>
                                     <option value="" selected disabled>Выберите вариант</option>
-                                    <option value="Приду в магазин">Приду в магазин — Ленинский проспект, 62/1</option>
+                                    <option value="Приду в магазин" data-contact-address-option>Приду в магазин — Ленинский проспект, 62/1</option>
                                     <option value="Позвоните мне">Позвоните мне — обсудим по телефону</option>
                                 </select>
                                 <span class="field-error">Выберите способ получения</span>
@@ -3514,17 +3607,17 @@
                     </a>
                     <p>Комиссионный магазин. Покупаем и принимаем на комиссию посуду, книги, пластинки, сувениры, значки, открытки, CD и DVD.</p>
 
-                    <div class="socials footer-socials" aria-label="Мы в социальных сетях">
-                        <a class="social-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                    <div class="socials footer-socials" data-socials aria-label="Мы в социальных сетях">
+                        <a class="social-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" data-social="telegram" aria-label="Telegram">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 4-4 16-6.5-5L21 4Z"/><path d="m21 4-10.5 11v5l3-3.5"/><path d="m21 4-16 7 5.5 2"/></svg>
                         </a>
-                        <a class="social-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                        <a class="social-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" data-social="whatsapp" aria-label="WhatsApp">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.5L4 20l1-4a8.4 8.4 0 1 1 15.5-4.4Z"/><path d="M8.8 8.6c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.3 1.6 2.2 2.1.2.1.4.1.6-.1l.6-.6c.2-.2.4-.2.6-.1l1.7.8c.2.1.4.2.4.5 0 .7-.4 1.5-1 1.8-.5.3-1.3.4-2.1.2-1.9-.5-3.7-1.8-4.9-3.6-.6-.9-.9-1.8-.8-2.6 0-.6.3-1.2.6-1.6Z"/></svg>
                         </a>
-                        <a class="social-link" href="https://vk.com/" target="_blank" rel="noopener noreferrer" aria-label="ВКонтакте">
+                        <a class="social-link" href="https://vk.com/" target="_blank" rel="noopener noreferrer" data-social="vk" aria-label="ВКонтакте">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c.4 5 3.1 8 8 8h1v-3c1.5.3 2.6 1.2 3.3 3H19c-.5-2.4-2-4-3.4-4.6 1.2-.7 2.5-2.1 2.9-3.4h-2.7c-.4 1.3-1.5 2.6-2.8 2.9V8h-1v4.2C10.5 11.8 9.2 9.9 9 8H4Z"/></svg>
                         </a>
-                        <a class="social-link" href="https://max.ru/" target="_blank" rel="noopener noreferrer" aria-label="Ссылка на MAX - Ретро на Ленинском" title="Ссылка на MAX - Ретро на Ленинском">
+                        <a class="social-link" href="https://max.ru/" target="_blank" rel="noopener noreferrer" data-social="max" aria-label="Ссылка на MAX - Ретро на Ленинском" title="Ссылка на MAX - Ретро на Ленинском">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-4.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 15V9.5l3.5 3.5 3.5-3.5V15"/></svg>
                         </a>
                     </div>
@@ -3558,11 +3651,11 @@
                     <div class="footer-col">
                         <h4>Контакты</h4>
                         <ul>
-                            <li><a href="tel:+79262217420">8 926 221 7420</a></li>
-                            <li><a href="mailto:hello@retro.ru">hello@retro.ru</a></li>
-                            <li><a href="https://max.ru/" target="_blank" rel="noopener noreferrer">Ссылка на MAX - Ретро на Ленинском</a></li>
-                            <li><span>Ленинский проспект, 62/1</span></li>
-                            <li><span>Ежедневно: 11:00–20:00</span></li>
+                            <li><a href="tel:+79262217420" data-contact-phone-link data-contact-phone>8 926 221 7420</a></li>
+                            <li><a href="mailto:hello@retro.ru" data-contact-email-link data-contact-email>hello@retro.ru</a></li>
+                            <li data-social-item="max"><a href="https://max.ru/" target="_blank" rel="noopener noreferrer" data-social="max">Ссылка на MAX - Ретро на Ленинском</a></li>
+                            <li><span data-contact-address>Ленинский проспект, 62/1</span></li>
+                            <li><span data-contact-hours>Ежедневно: 11:00–20:00</span></li>
                         </ul>
                     </div>
                 </div>
@@ -3574,7 +3667,7 @@
                     <a href="#catalog">Каталог</a>
                     <a href="#contact">Связаться</a>
                     <a href="admin.html" rel="nofollow">Управление магазином</a>
-                    <span>Ленинский проспект, 62/1</span>
+                    <span data-contact-address>Ленинский проспект, 62/1</span>
                 </div>
             </div>
         </div>
@@ -3643,7 +3736,7 @@
                         <label for="orderDelivery">Как вам удобнее?</label>
                         <select id="orderDelivery" name="delivery" required>
                             <option value="" selected disabled>Выберите вариант</option>
-                            <option value="Приду в магазин">Приду в магазин — Ленинский проспект, 62/1</option>
+                            <option value="Приду в магазин" data-contact-address-option>Приду в магазин — Ленинский проспект, 62/1</option>
                             <option value="Позвоните мне">Позвоните мне — обсудим по телефону</option>
                         </select>
                         <span class="field-error">Выберите способ получения</span>
@@ -3807,10 +3900,21 @@
             const resultCount = $('#resultCount');
             const totalCount = $('#totalCount');
             let currentFilter = 'all';
+            let filterCountsInitialized = false;
 
             // Карточки создаются динамически после запроса к Firestore,
             // поэтому список нужно получать заново при каждом пересчёте.
             const getCards = () => $$('.product-card');
+
+            const setCounterValue = (counter, value) => {
+                const next = String(value);
+                if (counter.textContent === next) return;
+                counter.textContent = next;
+                if (!filterCountsInitialized) return;
+                counter.classList.remove('is-pop');
+                void counter.offsetWidth;
+                counter.classList.add('is-pop');
+            };
 
             const updateFilterCounts = () => {
                 const cards = getCards();
@@ -3825,14 +3929,15 @@
 
                 filterButtons.forEach((button) => {
                     const counter = button.querySelector('.filter-count');
-                    if (counter) counter.textContent = String(counts[button.dataset.filter] || 0);
+                    if (counter) setCounterValue(counter, counts[button.dataset.filter] || 0);
                 });
 
                 $$('[data-category-count]').forEach((counter) => {
-                    counter.textContent = String(counts[counter.dataset.categoryCount] || 0);
+                    setCounterValue(counter, counts[counter.dataset.categoryCount] || 0);
                 });
 
                 if (totalCount) totalCount.textContent = String(cards.length);
+                filterCountsInitialized = true;
             };
 
             const setFilter = (filter = 'all') => {
@@ -4229,7 +4334,7 @@
                         }
                     } catch (error) {
                         console.error('Не удалось отправить заявку:', error);
-                        window.alert('Не удалось отправить заявку. Позвоните нам: 8 926 221 7420');
+                        window.alert('Не удалось отправить заявку. Позвоните нам: ' + currentStoreSettings.phone);
                     } finally {
                         setLoading(orderSubmit, false);
                     }
@@ -4273,7 +4378,7 @@
                         }
                     } catch (error) {
                         console.error('Не удалось отправить заявку:', error);
-                        window.alert('Не удалось отправить заявку. Позвоните нам: 8 926 221 7420');
+                        window.alert('Не удалось отправить заявку. Позвоните нам: ' + currentStoreSettings.phone);
                     } finally {
                         setLoading(submitButton, false);
                     }
@@ -4493,8 +4598,8 @@
            6. Опубликуйте правила Firestore и Storage — они расписаны
               в комментариях внутри firebase-config.js.
 
-           Пока ключи не заполнены, работает демо-режим: 12 товаров
-           хранятся в localStorage. Пароль демо-админки: admin123.
+           Пока ключи не заполнены, товары хранятся в localStorage.
+           При первом входе админка попросит задать собственный пароль.
            ============================================================ */
 
         // Ключи Firebase хранятся в отдельном файле firebase-config.js.
@@ -4512,10 +4617,23 @@
         const STORE_SETTINGS_COLLECTION = 'settings';
         const STORE_SETTINGS_DOC = 'store';
         const DEFAULT_STORE_NAME = 'Ретро';
+        const DEFAULT_STORE_SETTINGS = {
+            name: DEFAULT_STORE_NAME,
+            phone: '8 926 221 7420',
+            email: 'hello@retro.ru',
+            address: 'Ленинский проспект, 62/1',
+            hours: 'Ежедневно: 11:00–20:00',
+            telegram: 'https://t.me/',
+            whatsapp: 'https://wa.me/',
+            vk: 'https://vk.com/',
+            max: 'https://max.ru/'
+        };
+        let currentStoreSettings = { ...DEFAULT_STORE_SETTINGS };
         // Новые ключи демо-данных: старый каталог с техникой не показывается.
         const DEMO_STORAGE_KEY = 'retro_products_v2';
         const DEMO_SEED_MARKER = 'retro_products_seed_badges_v1';
         const DEMO_STORE_NAME_KEY = 'retro_store_name_v2';
+        const DEMO_STORE_SETTINGS_KEY = 'retro_store_settings_v2';
         const FIREBASE_SDK_VERSION = '10.12.5';
         const PLACEHOLDER_MARKERS = ['ВСТАВЬТЕ', 'ВАШ_ПРОЕКТ', 'PASTE_', 'YOUR_'];
 
@@ -4740,7 +4858,7 @@
         ];
 
         const productGrid = document.getElementById('productGrid');
-        const catalogMode = document.getElementById('catalogMode');
+
         const priceFormatter = new Intl.NumberFormat('ru-RU');
 
         const isFirebaseConfigured = () => Object.values(firebaseConfig).every((value) => (
@@ -5014,23 +5132,6 @@
                 </article>`;
         };
 
-        const updateModeBadge = () => {
-            if (!catalogMode) return;
-
-            // На публичной витрине индикатор демо-режима скрыт, чтобы не портить
-            // дизайн. Показать его для проверки можно через index.html?demo=1.
-            const showDemoBadge = new URLSearchParams(window.location.search).get('demo') === '1';
-
-            if (isFirebaseConfigured() || !showDemoBadge) {
-                catalogMode.hidden = true;
-                catalogMode.textContent = '';
-                return;
-            }
-
-            catalogMode.hidden = false;
-            catalogMode.textContent = 'Демо-режим: товары хранятся в этом браузере';
-        };
-
         const renderProducts = (products) => {
             if (!productGrid) return;
 
@@ -5048,10 +5149,87 @@
             if (window.RetroCatalog) window.RetroCatalog.refresh();
         };
 
-        /* ---------- Название магазина ---------- */
+        /* ---------- Настройки магазина и контакты ---------- */
         const sanitizeStoreName = (value) => {
             const name = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
             return name.length >= 2 ? name : DEFAULT_STORE_NAME;
+        };
+
+        const sanitizeLine = (value, max, fallback = '') => {
+            const text = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+            return text || fallback;
+        };
+
+        const sanitizeOptionalLine = (value, max, fallback = '') => {
+            if (value === undefined || value === null) return fallback;
+            return String(value).replace(/\s+/g, ' ').trim().slice(0, max);
+        };
+
+        const sanitizeStoreSettings = (data = {}) => ({
+            name: sanitizeStoreName(data.name),
+            phone: sanitizeLine(data.phone, 30, DEFAULT_STORE_SETTINGS.phone),
+            email: sanitizeLine(data.email, 80, DEFAULT_STORE_SETTINGS.email),
+            address: sanitizeLine(data.address, 120, DEFAULT_STORE_SETTINGS.address),
+            hours: sanitizeLine(data.hours, 80, DEFAULT_STORE_SETTINGS.hours),
+            telegram: sanitizeOptionalLine(data.telegram, 300, DEFAULT_STORE_SETTINGS.telegram),
+            whatsapp: sanitizeOptionalLine(data.whatsapp, 300, DEFAULT_STORE_SETTINGS.whatsapp),
+            vk: sanitizeOptionalLine(data.vk, 300, DEFAULT_STORE_SETTINGS.vk),
+            max: sanitizeOptionalLine(data.max, 300, DEFAULT_STORE_SETTINGS.max)
+        });
+
+        const getPhoneDigits = (value) => String(value ?? '').replace(/\D/g, '');
+
+        const toTelHref = (value) => {
+            let digits = getPhoneDigits(value);
+            if (digits.length === 11 && digits.startsWith('8')) digits = '7' + digits.slice(1);
+            else if (digits.length === 10) digits = '7' + digits;
+            return digits ? 'tel:+' + digits : '';
+        };
+
+        const normalizeSocialUrl = (value, type) => {
+            let url = String(value ?? '').trim();
+            if (!url) return '';
+
+            const hasProtocol = /^https?:\/\//i.test(url);
+
+            if (type === 'telegram') {
+                if (url.startsWith('@')) url = 'https://t.me/' + url.slice(1);
+                else if (!hasProtocol && !url.includes('.')) url = 'https://t.me/' + url.replace(/^\/+/, '');
+            } else if (type === 'whatsapp') {
+                if (!hasProtocol && !url.includes('.')) {
+                    let digits = getPhoneDigits(url);
+                    if (digits.length === 11 && digits.startsWith('8')) digits = '7' + digits.slice(1);
+                    else if (digits.length === 10) digits = '7' + digits;
+                    if (digits) url = 'https://wa.me/' + digits;
+                }
+            } else if (type === 'vk' || type === 'max') {
+                if (!hasProtocol && !url.includes('.')) {
+                    const base = type === 'vk' ? 'https://vk.com/' : 'https://max.ru/';
+                    url = base + url.replace(/^@+/, '').replace(/^\/+/, '');
+                }
+            }
+
+            if (!/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+            return url;
+        };
+
+        const extractTimeRange = (value) => {
+            const match = String(value ?? '').match(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/);
+            return match ? match[1] + '–' + match[2] : String(value ?? '');
+        };
+
+        const STREET_TYPES = /^(ул\.?|улица|пр-?т|проспект|пер\.?|переулок|бул\.?|бульвар|ш\.?|шоссе|наб\.?|набережная|пл\.?|площадь|мкр\.?|микрорайон)$/i;
+
+        const shortenAddress = (value) => {
+            const address = String(value ?? '').trim();
+            const parts = address.split(',').map((part) => part.trim()).filter(Boolean);
+            if (parts.length < 2) return address;
+
+            const house = parts[parts.length - 1];
+            const street = parts[parts.length - 2];
+            const words = street.split(/\s+/);
+            const labelWords = words.length > 1 && STREET_TYPES.test(words[0]) ? words.slice(1) : words;
+            return (labelWords[0] || street) + ' ' + house;
         };
 
         const applyStoreName = (value) => {
@@ -5069,40 +5247,160 @@
             document.title = name + ' — комиссионный магазин в Москве';
         };
 
-        const loadStoreName = async () => {
-            let name = DEFAULT_STORE_NAME;
+        const applyContactSettings = (value) => {
+            const settings = sanitizeStoreSettings(value);
+            currentStoreSettings = settings;
+            const phoneHref = toTelHref(settings.phone);
+            const emailHref = 'mailto:' + settings.email;
+            const hoursShort = extractTimeRange(settings.hours);
+            const hoursNote = /ежедневно/i.test(settings.hours)
+                ? 'ежедневно, без выходных'
+                : (settings.hours.split(':')[0] || 'по расписанию').toLowerCase();
+            const hoursDetail = /ежедневно/i.test(settings.hours)
+                ? 'Без выходных и перерыва на обед'
+                : 'Уточните график по телефону';
+            const addressShort = shortenAddress(settings.address);
+
+            document.querySelectorAll('[data-contact-phone]').forEach((element) => {
+                element.textContent = settings.phone;
+            });
+            document.querySelectorAll('[data-contact-phone-link]').forEach((element) => {
+                if (phoneHref) element.setAttribute('href', phoneHref);
+            });
+            document.querySelectorAll('[data-contact-email]').forEach((element) => {
+                element.textContent = settings.email;
+            });
+            document.querySelectorAll('[data-contact-email-link]').forEach((element) => {
+                element.setAttribute('href', emailHref);
+            });
+            document.querySelectorAll('[data-contact-address]').forEach((element) => {
+                element.textContent = settings.address;
+            });
+            document.querySelectorAll('[data-contact-address-short]').forEach((element) => {
+                element.textContent = addressShort;
+            });
+            document.querySelectorAll('[data-contact-address-option]').forEach((element) => {
+                element.textContent = 'Приду в магазин — ' + settings.address;
+            });
+            document.querySelectorAll('[data-contact-hours]').forEach((element) => {
+                element.textContent = settings.hours;
+            });
+            document.querySelectorAll('[data-contact-hours-short]').forEach((element) => {
+                element.textContent = hoursShort;
+            });
+            document.querySelectorAll('[data-contact-hours-note]').forEach((element) => {
+                element.textContent = hoursNote;
+            });
+            document.querySelectorAll('[data-contact-hours-detail]').forEach((element) => {
+                element.textContent = hoursDetail;
+            });
+
+            const socialUrls = {
+                telegram: settings.telegram,
+                whatsapp: settings.whatsapp,
+                vk: settings.vk,
+                max: settings.max
+            };
+
+            document.querySelectorAll('[data-social]').forEach((element) => {
+                const url = socialUrls[element.dataset.social];
+                if (url) {
+                    element.setAttribute('href', url);
+                    element.hidden = false;
+                } else {
+                    element.hidden = true;
+                }
+            });
+
+            document.querySelectorAll('[data-social-item]').forEach((element) => {
+                element.hidden = !socialUrls[element.dataset.socialItem];
+            });
+
+            document.querySelectorAll('[data-socials]').forEach((group) => {
+                const links = Array.from(group.querySelectorAll('[data-social]'));
+                group.hidden = !links.some((link) => !link.hidden);
+            });
+
+            const jsonLd = document.getElementById('storeJsonLd');
+            if (jsonLd) {
+                try {
+                    const data = JSON.parse(jsonLd.textContent);
+                    data.telephone = phoneHref.replace(/^tel:/, '');
+                    data.email = settings.email;
+                    if (!data.address) data.address = { '@type': 'PostalAddress' };
+                    data.address.streetAddress = settings.address;
+
+                    const timeMatch = settings.hours.match(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/);
+                    if (timeMatch && data.openingHoursSpecification) {
+                        data.openingHoursSpecification.opens = timeMatch[1];
+                        data.openingHoursSpecification.closes = timeMatch[2];
+                    }
+
+                    data.sameAs = [
+                        ['telegram', settings.telegram],
+                        ['whatsapp', settings.whatsapp],
+                        ['vk', settings.vk],
+                        ['max', settings.max]
+                    ]
+                        .filter(([, url]) => Boolean(url))
+                        .map(([type, url]) => normalizeSocialUrl(url, type));
+
+                    jsonLd.textContent = JSON.stringify(data, null, 4);
+                } catch (error) {
+                    console.warn('Не удалось обновить JSON-LD магазина:', error);
+                }
+            }
+
+            return settings;
+        };
+
+        const readDemoStoreSettings = () => {
+            const fallback = { ...DEFAULT_STORE_SETTINGS };
+
+            try {
+                fallback.name = sanitizeStoreName(localStorage.getItem(DEMO_STORE_NAME_KEY));
+                const raw = localStorage.getItem(DEMO_STORE_SETTINGS_KEY);
+                if (!raw) return sanitizeStoreSettings(fallback);
+                const parsed = JSON.parse(raw);
+                return sanitizeStoreSettings({ ...fallback, ...parsed });
+            } catch (error) {
+                console.warn('Не удалось прочитать настройки магазина:', error);
+                return sanitizeStoreSettings(fallback);
+            }
+        };
+
+        const loadStoreSettings = async () => {
+            let settings = { ...DEFAULT_STORE_SETTINGS };
 
             if (isFirebaseConfigured()) {
                 try {
                     const { db, doc, getDoc } = await loadFirebase();
                     const snapshot = await getDoc(doc(db, STORE_SETTINGS_COLLECTION, STORE_SETTINGS_DOC));
-                    if (snapshot.exists()) name = sanitizeStoreName(snapshot.data().name);
+                    if (snapshot.exists()) {
+                        settings = sanitizeStoreSettings({ ...DEFAULT_STORE_SETTINGS, ...snapshot.data() });
+                    }
                 } catch (error) {
-                    console.warn('Не удалось загрузить название магазина из Firestore:', error);
+                    console.warn('Не удалось загрузить настройки магазина из Firestore:', error);
                 }
             } else {
-                try {
-                    name = sanitizeStoreName(localStorage.getItem(DEMO_STORE_NAME_KEY));
-                } catch (error) {
-                    console.warn('Не удалось прочитать название магазина:', error);
-                }
+                settings = readDemoStoreSettings();
             }
 
-            applyStoreName(name);
+            applyStoreName(settings.name);
+            applyContactSettings(settings);
+            return settings;
         };
 
         const loadCatalog = async () => {
             renderLoading();
-            updateModeBadge();
+
 
             try {
                 const products = await loadProducts();
                 renderProducts(products);
             } catch (error) {
                 console.error('Не удалось загрузить каталог:', error);
-                renderError(isFirebaseConfigured()
-                    ? 'Проверьте firebaseConfig, правила Firestore и подключение к интернету. Товары должны лежать в коллекции products.'
-                    : 'Не удалось прочитать локальные данные каталога. Попробуйте обновить страницу.');
+                renderError('Не удалось загрузить каталог. Проверьте интернет и обновите страницу.');
             }
         };
 
@@ -5118,18 +5416,14 @@
             if (!isFirebaseConfigured() && event.key === DEMO_STORAGE_KEY) {
                 loadCatalog();
             }
-            if (!isFirebaseConfigured() && event.key === DEMO_STORE_NAME_KEY) {
-                loadStoreName();
+            if (!isFirebaseConfigured() && (event.key === DEMO_STORE_NAME_KEY || event.key === DEMO_STORE_SETTINGS_KEY)) {
+                loadStoreSettings();
             }
         });
 
-        console.info(
-            isFirebaseConfigured()
-                ? 'Ретро: каталог загружается из Firebase Firestore.'
-                : 'Ретро: Firebase не настроен, включён демо-режим (localStorage).'
-        );
+        console.info('Ретро: витрина готова.');
 
-        loadStoreName();
+        loadStoreSettings();
         loadCatalog();
     </script>
 </body>
