@@ -1688,7 +1688,7 @@
                                             </span>
                                         </label>
                                         <input id="productImage" name="imageFiles" type="file" accept="image/*" multiple class="sr-only">
-                                        <span class="field-hint">Загрузите до 6 фото. Первое фото будет обложкой. JPG, PNG или WebP до 12 МБ.</span>
+                                        <span class="field-hint">Загрузите до 6 фото. Первое фото будет обложкой. JPG, PNG или WebP до 12 МБ — фото сжимаются автоматически.</span>
                                         <span class="field-hint" id="imageCurrentNote" hidden></span>
                                         <div class="image-upload-actions">
                                             <button class="btn btn--ghost btn--sm" id="removeAllImagesBtn" type="button" hidden>Удалить все фото</button>
@@ -1890,18 +1890,20 @@
         /* ============================================================
            АДМИН-ПАНЕЛЬ «РЕТРО»
 
-           Товары хранятся в Firestore (products), фото — в Firebase
-           Storage. Ключи проекта лежат в firebase-config.js.
+           Товары и фото хранятся в Firestore (products). Фотографии
+           сохраняются как Base64 в поле image, дополнительные — в imageUrls.
+           Firebase Storage не используется. Ключи проекта лежат
+           в firebase-config.js.
 
            КАК ПОДКЛЮЧИТЬ FIREBASE
            -----------------------
            1. Создайте проект на https://console.firebase.google.com/.
-           2. Включите Firestore Database (Production mode) и Storage.
+           2. Включите Firestore Database (Production mode).
            3. Включите Authentication → Email/Password, создайте
               администратора и задайте надёжный пароль.
            4. Project settings → Your apps → Web: скопируйте firebaseConfig.
            5. Вставьте значения в firebase-config.js.
-           6. Опубликуйте правила Firestore и Storage — они расписаны
+           6. Опубликуйте правила Firestore — они расписаны
               в комментариях внутри firebase-config.js.
            7. Для GitHub Pages добавьте домен sitecraft-studio.github.io
               в Authentication → Settings → Authorized domains.
@@ -1916,7 +1918,6 @@
             apiKey: "ВСТАВЬТЕ_API_KEY",
             authDomain: "ВАШ_ПРОЕКТ.firebaseapp.com",
             projectId: "ВАШ_ПРОЕКТ",
-            storageBucket: "ВАШ_ПРОЕКТ.firebasestorage.app",
             messagingSenderId: "ВСТАВЬТЕ_SENDER_ID",
             appId: "ВСТАВЬТЕ_APP_ID"
         };
@@ -1949,9 +1950,23 @@
         const PLACEHOLDER_MARKERS = ['ВСТАВЬТЕ', 'ВАШ_ПРОЕКТ', 'PASTE_', 'YOUR_'];
         const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
         const MAX_IMAGES = 6;
-        const IMAGE_MAX_SIDE_FIREBASE = 1200;
-        const IMAGE_MAX_SIDE_DEMO = 900;
-        const IMAGE_QUALITY = .8;
+        // Firestore ограничивает документ 1 МБ. Оставляем запас на остальные
+        // поля и служебную разметку, поэтому все фото товара — до 900 КБ.
+        const MAX_PRODUCT_IMAGE_CHARS = 900 * 1024;
+        const IMAGE_PRESETS = [
+            { maxSide: 1000, quality: .72 },
+            { maxSide: 900, quality: .65 },
+            { maxSide: 800, quality: .6 },
+            { maxSide: 700, quality: .55 },
+            { maxSide: 600, quality: .5 },
+            { maxSide: 500, quality: .45 }
+        ];
+        const IMAGE_PRESETS_DEMO = [
+            { maxSide: 800, quality: .65 },
+            { maxSide: 700, quality: .6 },
+            { maxSide: 600, quality: .55 },
+            { maxSide: 500, quality: .5 }
+        ];
 
         // Стартовый каталог демо-режима. Такой же список используется в index.html,
         // чтобы витрина и админка видели одинаковые товары до подключения Firebase.
@@ -2209,8 +2224,10 @@
 
         const normalizeImageUrls = (source) => {
             const list = Array.isArray(source.imageUrls) ? source.imageUrls : [];
-            const legacy = source.imageUrl ?? source.image ?? '';
-            const candidates = list.length ? list : [legacy];
+            // image — обложка, imageUrls — дополнительные фото. Старые записи
+            // могли хранить все фото в imageUrls, поэтому дубли убираем.
+            const cover = source.image || source.imageUrl || '';
+            const candidates = cover ? [cover, ...list] : list;
             return [...new Set(candidates.map(safeImageUrl).filter(Boolean))].slice(0, MAX_IMAGES);
         };
 
@@ -2227,6 +2244,7 @@
                 oldPrice: oldPrice > 0 ? oldPrice : null,
                 category,
                 description: String(source.description ?? '').trim(),
+                image: imageUrls[0] || '',
                 imageUrl: imageUrls[0] || '',
                 imageUrls,
                 badge: String(source.badge ?? '').trim(),
@@ -2341,26 +2359,6 @@
             return firebaseServices;
         };
 
-        let storageServices = null;
-
-        const loadStorage = async () => {
-            if (storageServices) return storageServices;
-
-            const { app } = await loadFirebase();
-            const storageModule = await import(
-                'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VERSION + '/firebase-storage.js'
-            );
-
-            storageServices = {
-                storage: storageModule.getStorage(app),
-                ref: storageModule.ref,
-                uploadBytes: storageModule.uploadBytes,
-                getDownloadURL: storageModule.getDownloadURL
-            };
-
-            return storageServices;
-        };
-
         const loadFirestoreProducts = async () => {
             const { db, collection, getDocs } = await loadFirebase();
             const snapshot = await getDocs(collection(db, PRODUCTS_COLLECTION));
@@ -2376,10 +2374,10 @@
             if (code === 'unauthenticated') return 'Сессия истекла. Войдите в админку заново.';
             if (code === 'unavailable') return 'Сервис временно недоступен. Проверьте интернет и попробуйте снова.';
             if (code === 'failed-precondition') return 'Сервис ещё не готов к работе. Попробуйте позже.';
-            if (code === 'storage/unauthorized') return 'Нет доступа к загрузке фото. Войдите в админку заново.';
-            if (code === 'storage/canceled') return 'Загрузка фото отменена.';
-            if (code === 'storage/retry-limit-exceeded') return 'Не удалось загрузить фото: истекло время ожидания. Проверьте интернет и попробуйте снова.';
-            if (code === 'storage/unknown') return 'Не удалось загрузить фото. Попробуйте ещё раз.';
+            if (code === 'resource-exhausted') return 'Не удалось сохранить товар: превышен лимит размера документа. Удалите часть фото и попробуйте снова.';
+            if (code === 'invalid-argument' && /size|large|maximum/i.test(String(error && error.message || ''))) {
+                return 'Не удалось сохранить товар: фото слишком большие. Удалите часть фото и попробуйте снова.';
+            }
             return error && error.message ? error.message : 'Неизвестная ошибка. Попробуйте ещё раз.';
         };
 
@@ -2803,7 +2801,7 @@
             uploadStatus.classList.toggle('is-success', type === 'success');
         };
 
-        const getImageEntryUrl = (entry) => (entry ? entry.url || entry.objectUrl || '' : '');
+        const getImageEntryUrl = (entry) => (entry ? entry.dataUrl || entry.url || entry.objectUrl || '' : '');
 
         const releaseImageEntry = (entry) => {
             if (entry && entry.objectUrl) {
@@ -2856,44 +2854,77 @@
             imageEntries = [];
         };
 
-        const addImageFiles = (fileList) => {
+        let isPreparingImages = false;
+
+        const addImageFiles = async (fileList) => {
+            if (isPreparingImages) return;
+
             const files = Array.from(fileList || []);
             if (!files.length) return;
+
+            isPreparingImages = true;
 
             let added = 0;
             let wrongType = 0;
             let tooLarge = 0;
+            let notFit = 0;
+            let firstFailure = '';
 
-            files.forEach((file) => {
-                if (imageEntries.length >= MAX_IMAGES) return;
-                if (!file.type || !file.type.startsWith('image/')) {
-                    wrongType += 1;
-                    return;
+            try {
+                for (let index = 0; index < files.length; index += 1) {
+                    if (imageEntries.length >= MAX_IMAGES) break;
+
+                    const file = files[index];
+                    if (!file.type || !file.type.startsWith('image/')) {
+                        wrongType += 1;
+                        continue;
+                    }
+                    if (file.size > MAX_IMAGE_BYTES) {
+                        tooLarge += 1;
+                        continue;
+                    }
+
+                    const usedChars = imageEntries.reduce(
+                        (sum, entry) => sum + String(getImageEntryUrl(entry)).length,
+                        0
+                    );
+                    const remaining = MAX_PRODUCT_IMAGE_CHARS - usedChars;
+
+                    if (remaining < 15000) {
+                        notFit += 1;
+                        firstFailure = 'Фото не добавлено: для товара уже достигнут лимит размера. Удалите часть фото.';
+                        continue;
+                    }
+
+                    setUploadStatus(`Готовим фото ${index + 1} из ${files.length} к сохранению…`);
+
+                    try {
+                        const dataUrl = await prepareProductImage(file, remaining);
+                        imageEntries.push({ file, url: dataUrl, dataUrl, objectUrl: '' });
+                        added += 1;
+                        renderImageGallery();
+                    } catch (error) {
+                        console.warn('Не удалось подготовить фото:', error);
+                        notFit += 1;
+                        if (!firstFailure && error && error.message) firstFailure = error.message;
+                    }
                 }
-                if (file.size > MAX_IMAGE_BYTES) {
-                    tooLarge += 1;
-                    return;
-                }
 
-                imageEntries.push({
-                    file,
-                    url: '',
-                    objectUrl: URL.createObjectURL(file)
-                });
-                added += 1;
-            });
+                clearFieldError(productImage);
+                renderImageGallery();
 
-            clearFieldError(productImage);
-            renderImageGallery();
+                const notes = [];
+                if (added) notes.push(`Добавлено фото: ${added}.`);
+                if (wrongType) notes.push(`Пропущено не изображений: ${wrongType}.`);
+                if (tooLarge) notes.push(`Пропущено файлов больше 12 МБ: ${tooLarge}.`);
+                if (notFit) notes.push(firstFailure || 'Не удалось добавить часть фото: превышен лимит размера.');
+                if (imageEntries.length >= MAX_IMAGES) notes.push(`Достигнут лимит: ${MAX_IMAGES} фото.`);
 
-            const notes = [];
-            if (added) notes.push(`Добавлено фото: ${added}.`);
-            if (wrongType) notes.push(`Пропущено не изображений: ${wrongType}.`);
-            if (tooLarge) notes.push(`Пропущено файлов больше 12 МБ: ${tooLarge}.`);
-            if (imageEntries.length >= MAX_IMAGES) notes.push(`Достигнут лимит: ${MAX_IMAGES} фото.`);
-
-            if (!notes.length) notes.push('Файлы не добавлены.');
-            setUploadStatus(notes.join(' '), added ? 'success' : 'error');
+                if (!notes.length) notes.push('Файлы не добавлены.');
+                setUploadStatus(notes.join(' '), added ? 'success' : 'error');
+            } finally {
+                isPreparingImages = false;
+            }
         };
 
         const removeImageAt = (index) => {
@@ -2978,6 +3009,7 @@
             imageEntries = (product.imageUrls || []).map((url) => ({
                 file: null,
                 url: safeImageUrl(url),
+                dataUrl: /^data:image\//i.test(String(url || '')) ? safeImageUrl(url) : '',
                 objectUrl: ''
             })).filter((entry) => entry.url);
 
@@ -2993,7 +3025,7 @@
             clearAllFieldErrors();
             renderImageGallery();
             setUploadStatus(imageEntries.length
-                ? 'Фото загружены. Можно добавить новые, выбрать обложку или удалить лишние.'
+                ? 'Фото сохранены. Можно добавить новые, выбрать обложку или удалить лишние.'
                 : 'Фото пока нет. Добавьте до 6 изображений.');
             if (addTitle) addTitle.textContent = 'Редактировать товар';
             if (productSubmit) productSubmit.textContent = 'Сохранить изменения';
@@ -3008,7 +3040,7 @@
             }, 320);
         };
 
-        const compressImage = (file) => new Promise((resolve, reject) => {
+        const compressImage = (file, { maxSide = 1000, quality = .72 } = {}) => new Promise((resolve, reject) => {
             if (!file || !file.type || !file.type.startsWith('image/')) {
                 reject(new Error('Выберите файл изображения: JPG, PNG или WebP.'));
                 return;
@@ -3023,7 +3055,6 @@
 
             image.onload = () => {
                 try {
-                    const maxSide = isFirebaseConfigured() ? IMAGE_MAX_SIDE_FIREBASE : IMAGE_MAX_SIDE_DEMO;
                     const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
                     const width = Math.max(1, Math.round(image.naturalWidth * scale));
                     const height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -3044,14 +3075,8 @@
                             reject(new Error('Не удалось подготовить фото. Попробуйте другой файл.'));
                             return;
                         }
-                        const contentType = blob.type || 'image/jpeg';
-                        const extension = contentType.includes('png')
-                            ? 'png'
-                            : contentType.includes('webp')
-                                ? 'webp'
-                                : 'jpg';
-                        resolve({ blob, contentType, extension });
-                    }, 'image/webp', IMAGE_QUALITY);
+                        resolve({ blob, contentType: blob.type || 'image/jpeg' });
+                    }, 'image/webp', quality);
                 } catch (error) {
                     URL.revokeObjectURL(objectUrl);
                     reject(error);
@@ -3069,27 +3094,28 @@
         const blobToDataUrl = (blob) => new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(String(reader.result || ''));
-            reader.onerror = () => reject(new Error('Не удалось сохранить фото в браузере.'));
+            reader.onerror = () => reject(new Error('Не удалось преобразовать фото. Попробуйте другой файл.'));
             reader.readAsDataURL(blob);
         });
 
-        const uploadProductImage = async (file) => {
-            const prepared = await compressImage(file);
+        // Сжимаем фото и возвращаем Base64-строку, которая помещается
+        // в оставшийся лимит документа Firestore.
+        const prepareProductImage = async (file, maxChars) => {
+            const presets = isFirebaseConfigured() ? IMAGE_PRESETS : IMAGE_PRESETS_DEMO;
+            let lastLength = 0;
 
-            if (!isFirebaseConfigured()) {
-                return blobToDataUrl(prepared.blob);
+            for (const preset of presets) {
+                const prepared = await compressImage(file, preset);
+                const dataUrl = await blobToDataUrl(prepared.blob);
+                lastLength = dataUrl.length;
+
+                if (dataUrl.length <= maxChars) return dataUrl;
             }
 
-            const { storage, ref, uploadBytes, getDownloadURL } = await loadStorage();
-            const path = 'products/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + prepared.extension;
-            const storageRef = ref(storage, path);
-
-            await uploadBytes(storageRef, prepared.blob, {
-                contentType: prepared.contentType,
-                cacheControl: 'public,max-age=31536000'
-            });
-
-            return getDownloadURL(storageRef);
+            throw new Error(
+                `Фото слишком большое (${Math.round(lastLength / 1024)} КБ). ` +
+                'Выберите файл меньше или удалите часть фото.'
+            );
         };
 
         /* ---------- Вход ---------- */
@@ -3706,8 +3732,8 @@
                 condition: product.condition,
                 icon: product.icon,
                 glow: product.glow,
-                imageUrl: product.imageUrl || '',
-                imageUrls: Array.isArray(product.imageUrls) ? product.imageUrls.slice() : [],
+                image: product.image || product.imageUrl || '',
+                imageUrls: Array.isArray(product.imageUrls) ? product.imageUrls.slice(1) : [],
                 visible: false
             });
         };
@@ -3880,8 +3906,8 @@
             });
 
             if (productImage) {
-                productImage.addEventListener('change', () => {
-                    addImageFiles(productImage.files);
+                productImage.addEventListener('change', async () => {
+                    await addImageFiles(productImage.files);
                     productImage.value = '';
                 });
             }
@@ -3927,22 +3953,40 @@
 
                 try {
                     const imageUrls = [];
+                    let totalChars = 0;
 
                     for (let index = 0; index < imageEntries.length; index += 1) {
                         const entry = imageEntries[index];
 
                         if (!entry.file) {
-                            const savedUrl = safeImageUrl(entry.url);
-                            if (savedUrl) imageUrls.push(savedUrl);
+                            const savedUrl = safeImageUrl(entry.dataUrl || entry.url);
+                            if (savedUrl) {
+                                imageUrls.push(savedUrl);
+                                totalChars += savedUrl.length;
+                            }
                             continue;
                         }
 
-                        setUploadStatus(`Сжимаем и загружаем фото ${index + 1} из ${imageEntries.length}…`);
-                        imageUrls.push(await uploadProductImage(entry.file));
+                        setUploadStatus(`Сохраняем фото ${index + 1} из ${imageEntries.length}…`);
+                        const remaining = MAX_PRODUCT_IMAGE_CHARS - totalChars;
+
+                        if (remaining < 15000) {
+                            throw new Error('Фото не помещаются в карточку товара. Удалите часть фото и попробуйте снова.');
+                        }
+
+                        const dataUrl = entry.dataUrl || await prepareProductImage(entry.file, remaining);
+
+                        if (totalChars + dataUrl.length > MAX_PRODUCT_IMAGE_CHARS) {
+                            throw new Error('Фото не помещаются в карточку товара. Удалите часть фото и попробуйте снова.');
+                        }
+
+                        imageUrls.push(dataUrl);
+                        totalChars += dataUrl.length;
                     }
 
-                    payload.imageUrls = imageUrls;
-                    payload.imageUrl = imageUrls[0] || '';
+                    // image — обложка (Base64), imageUrls — дополнительные фото.
+                    payload.image = imageUrls[0] || '';
+                    payload.imageUrls = imageUrls.slice(1);
                     setUploadStatus(imageUrls.length
                         ? 'Фото готовы и сохранены вместе с товаром.'
                         : 'Товар сохранён без фото.', 'success');

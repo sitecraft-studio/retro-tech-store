@@ -28,7 +28,7 @@
 - Галерея из нескольких фото в карточке товара (до 6 изображений, первое — обложка).
 - Оформление заказа и форма обратной связи.
 - Админка: добавление, редактирование, удаление и дублирование товаров.
-- Загрузка фото через выбор файлов или drag-and-drop, выбор обложки.
+- Загрузка фото через выбор файлов или drag-and-drop, выбор обложки. Фото сжимаются и сохраняются в Firestore как Base64.
 - Поиск по названию, фильтры по категории и видимости, сортировка по дате и цене.
 - Скрытие товаров с витрины без удаления.
 - Статистика каталога и экспорт товаров в JSON.
@@ -39,7 +39,7 @@
 ## Подключение Firebase
 
 1. Создайте проект в [Firebase Console](https://console.firebase.google.com/).
-2. Включите **Authentication** (Email/Password), **Firestore Database** и **Storage**.
+2. Включите **Authentication** (Email/Password) и **Firestore Database**. Firebase Storage не нужен.
 3. Создайте администратора с email `admin@retro.ru`.
 4. Скопируйте `firebaseConfig` из настроек проекта и вставьте значения в файл `firebase-config.js`. Оба HTML-файла читают ключи оттуда.
 5. Для работы на GitHub Pages добавьте домен `sitecraft-studio.github.io` в **Firebase Authentication → Settings → Authorized domains**. Если у сайта будет свой домен, добавьте и его (например, `retro-store.ru`).
@@ -63,22 +63,17 @@ service cloud.firestore {
 }
 ```
 
-7. Опубликуйте правила Storage:
-
-```js
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /products/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null
-        && request.auth.token.email == 'admin@retro.ru';
-    }
-  }
-}
-```
+Фото хранятся в тех же документах `products` в полях `image` и `imageUrls`, поэтому отдельных правил Storage не требуется.
 
 После подключения Firebase админка переключится в облачный режим автоматически. Вход выполняется по email и паролю администратора из Firebase Authentication.
+
+## Фотографии товаров
+
+- При выборе файла админка сжимает изображение и конвертирует его в Base64.
+- Обложка сохраняется в поле `image`, дополнительные фото — в массив `imageUrls` (всего до 6 изображений).
+- Витрина выводит `image` как `src` картинки, а галерея использует `imageUrls`.
+- Firebase Storage не требуется, поэтому достаточно бесплатного тарифа Spark.
+- Firestore ограничивает документ 1 МБ, поэтому фото автоматически сжимаются до общего размера около 900 КБ на товар.
 
 ## Пароль администратора
 

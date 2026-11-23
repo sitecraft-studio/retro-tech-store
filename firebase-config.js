@@ -13,24 +13,23 @@
       например retro-store. Google Analytics можно отключить.
    3. В меню «Build» откройте «Firestore Database» →
       «Create database» → Production mode → выберите регион
-      (например, europe-west3).
-   4. В меню «Build» откройте «Storage» → «Get started».
-      Storage нужен для загрузки фотографий товаров.
-   5. В меню «Build» откройте «Authentication» → «Get started» →
+      (например, europe-west3). Firebase Storage не нужен:
+      фотографии сохраняются в Firestore в виде Base64.
+   4. В меню «Build» откройте «Authentication» → «Get started» →
       вкладка «Sign-in method» → включите Email/Password.
-   6. На вкладке «Users» нажмите «Add user» и создайте
+   5. На вкладке «Users» нажмите «Add user» и создайте
       администратора:
          Email: admin@retro.ru
          Пароль: придумайте надёжный пароль (не admin123)
-      Если нужен другой email — измените ADMIN_EMAIL в admin.html
-      и email в правилах Firestore/Storage.
-   7. Откройте «Project settings» (шестерёнка) → «General» →
+      Если нужен другой email — измените его в правилах
+      Firestore ниже.
+   6. Откройте «Project settings» (шестерёнка) → «General» →
       «Your apps» → Web </> → зарегистрируйте приложение.
       Firebase покажет объект firebaseConfig.
-   8. Замените значения ниже на свои из firebaseConfig.
+   7. Замените значения ниже на свои из firebaseConfig.
       apiKey не является секретом — доступ защищают правила
-      Firestore, Storage и Firebase Authentication.
-   9. Опубликуйте правила Firestore (Firestore Database → Rules):
+      Firestore и Firebase Authentication.
+   8. Опубликуйте правила Firestore (Firestore Database → Rules):
 
          rules_version = '2';
          service cloud.firestore {
@@ -48,20 +47,10 @@
            }
          }
 
-  10. Опубликуйте правила Storage (Storage → Rules):
+      Фото хранятся в тех же документах products (поля image и
+      imageUrls), поэтому отдельных правил Storage не требуется.
 
-         rules_version = '2';
-         service firebase.storage {
-           match /b/{bucket}/o {
-             match /products/{allPaths=**} {
-               allow read: if true;
-               allow write: if request.auth != null
-                            && request.auth.token.email == 'admin@retro.ru';
-             }
-           }
-         }
-
-  11. Для работы на GitHub Pages добавьте домен
+   9. Для работы на GitHub Pages добавьте домен
       sitecraft-studio.github.io в Firebase Authentication →
       Settings → Authorized domains. Если у сайта будет свой
       домен, добавьте и его (например, retro-store.ru).
@@ -69,7 +58,11 @@
    Пока значения ниже остаются заглушками, сайт работает
    в демо-режиме: товары и фото хранятся в localStorage браузера.
    После замены ключей админка автоматически переключится
-   на Firestore и Firebase Storage.
+   на Firestore.
+
+   Фото сжимаются автоматически: обложка и дополнительные
+   изображения вместе занимают до ~900 КБ, чтобы документ
+   Firestore не превысил лимит 1 МБ.
    ============================================================ */
 
 window.RETRO_FIREBASE_CONFIG = {
@@ -80,10 +73,10 @@ window.RETRO_FIREBASE_CONFIG = {
     authDomain: "ВАШ_ПРОЕКТ.firebaseapp.com",
     // projectId — идентификатор проекта Firebase.
     projectId: "ВАШ_ПРОЕКТ",
-    // storageBucket — бакет для фотографий товаров.
-    storageBucket: "ВАШ_ПРОЕКТ.firebasestorage.app",
     // messagingSenderId — идентификатор отправителя из firebaseConfig.
     messagingSenderId: "ВСТАВЬТЕ_SENDER_ID",
     // appId — идентификатор веб-приложения.
     appId: "ВСТАВЬТЕ_APP_ID"
+    // storageBucket не нужен: Firebase Storage не используется,
+    // фотографии хранятся в Firestore в поле image (Base64).
 };

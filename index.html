@@ -3070,8 +3070,9 @@
     <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
     <!--
       БЫСТРОЕ РЕДАКТИРОВАНИЕ
-      • Товары теперь хранятся в Firebase Firestore (коллекция products) и добавляются
+      • Товары и фото хранятся в Firebase Firestore (коллекция products) и добавляются
         через отдельную панель admin.html. Жёстко зашитых карточек в index.html больше нет.
+        Обложка хранится как Base64 в поле image, дополнительные фото — в imageUrls.
       • Пока ключи не заполнены, витрина и админка работают в демо-режиме:
         товары хранятся в localStorage браузера (ключ retro_products_v2).
         Это удобно для предварительного просмотра, но для реального магазина
@@ -4585,17 +4586,19 @@
         /* ============================================================
            КАТАЛОГ ИЗ FIRESTORE
 
-           Товары хранятся в Firestore (коллекция products), фотографии —
-           в Firebase Storage. Ключи проекта лежат в firebase-config.js.
+           Товары и фотографии хранятся в Firestore (коллекция products).
+           Обложка — Base64 в поле image, дополнительные фото — в imageUrls.
+           Firebase Storage не используется. Ключи проекта лежат
+           в firebase-config.js.
 
            КАК ПОДКЛЮЧИТЬ FIREBASE
            -----------------------
            1. Создайте проект на https://console.firebase.google.com/.
-           2. Включите Firestore Database (Production mode) и Storage.
+           2. Включите Firestore Database (Production mode).
            3. Включите Authentication → Email/Password и создайте админа.
            4. Project settings → Your apps → Web: скопируйте firebaseConfig.
            5. Вставьте значения в firebase-config.js.
-           6. Опубликуйте правила Firestore и Storage — они расписаны
+           6. Опубликуйте правила Firestore — они расписаны
               в комментариях внутри firebase-config.js.
 
            Пока ключи не заполнены, товары хранятся в localStorage.
@@ -4608,7 +4611,6 @@
             apiKey: "ВСТАВЬТЕ_API_KEY",
             authDomain: "ВАШ_ПРОЕКТ.firebaseapp.com",
             projectId: "ВАШ_ПРОЕКТ",
-            storageBucket: "ВАШ_ПРОЕКТ.firebasestorage.app",
             messagingSenderId: "ВСТАВЬТЕ_SENDER_ID",
             appId: "ВСТАВЬТЕ_APP_ID"
         };
@@ -4903,8 +4905,10 @@
 
         const normalizeImageUrls = (source) => {
             const list = Array.isArray(source.imageUrls) ? source.imageUrls : [];
-            const legacy = source.imageUrl ?? source.image ?? '';
-            const candidates = list.length ? list : [legacy];
+            // image — обложка (Base64), imageUrls — дополнительные фото.
+            // Старые записи могли хранить все фото в imageUrls.
+            const cover = source.image || source.imageUrl || '';
+            const candidates = cover ? [cover, ...list] : list;
             return [...new Set(candidates.map(safeImageUrl).filter(Boolean))].slice(0, 6);
         };
 
@@ -4928,6 +4932,7 @@
                 oldPrice: oldPrice > 0 ? oldPrice : null,
                 category,
                 description: String(source.description ?? '').trim(),
+                image: imageUrls[0] || '',
                 imageUrl: imageUrls[0] || '',
                 imageUrls,
                 badge: String(source.badge ?? '').trim(),
@@ -5097,6 +5102,10 @@
                         ${product.imageUrls.length} фото
                     </span>`
                 : '';
+            const coverImage = safeImageUrl(product.image || product.imageUrl || '');
+            const coverMarkup = coverImage
+                ? `<img class="product-photo" src="${escapeHtml(coverImage)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async">`
+                : `<svg class="product-icon" aria-hidden="true"><use href="#${icon}"></use></svg>`;
             const viewHint = `
                 <span class="product-view-hint" aria-hidden="true">
                     Смотреть
@@ -5108,7 +5117,7 @@
                     <button class="product-media js-view" type="button" aria-label="Открыть карточку: ${escapeHtml(product.name)}">
                         <span class="product-cat">${meta.label}</span>
                         ${badge}
-                        <svg class="product-icon" aria-hidden="true"><use href="#${icon}"></use></svg>
+                        ${coverMarkup}
                         ${photoCount}
                         ${viewHint}
                         <span class="product-index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
