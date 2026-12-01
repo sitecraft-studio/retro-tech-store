@@ -1564,8 +1564,19 @@
             color: var(--dim);
             font-size: 10.5px;
         }
-        .footer-bottom-links { display: flex; gap: 18px; flex-wrap: wrap; }
+        .footer-bottom-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
         .footer-bottom a:hover { color: var(--muted); }
+        .footer-bottom button {
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            line-height: inherit;
+            cursor: pointer;
+            transition: color .2s;
+        }
+        .footer-bottom button:hover { color: var(--muted); }
 
         /* ============================================================
            10. МОДАЛЬНОЕ ОКНО ЗАКАЗА
@@ -1714,6 +1725,70 @@
         }
         .modal-success .btn { margin-top: 20px; }
         .is-hidden { display: none !important; }
+
+        /* ---------- Политика конфиденциальности ---------- */
+        .privacy-dialog { width: min(100%, 680px); }
+        .privacy-body {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 12.5px;
+            line-height: 1.72;
+        }
+        .privacy-body h3 {
+            margin: 21px 0 7px;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: -.015em;
+        }
+        .privacy-body h3:first-child { margin-top: 0; }
+        .privacy-body p + p { margin-top: 9px; }
+        .privacy-body ul { margin: 7px 0 0; padding-left: 20px; }
+        .privacy-body li + li { margin-top: 5px; }
+        .privacy-body a {
+            color: var(--accent-2);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .privacy-body a:hover { color: var(--accent); }
+        .privacy-note {
+            margin-top: 20px;
+            padding: 13px 15px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .03);
+            font-size: 11px;
+            line-height: 1.65;
+        }
+        .privacy-date {
+            margin-top: 18px;
+            color: var(--dim);
+            font-size: 10.5px;
+        }
+
+        /* ---------- Уведомление об ошибке ---------- */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 26px;
+            z-index: 300;
+            width: min(calc(100% - 32px), 470px);
+            padding: 14px 17px;
+            border: 1px solid rgba(255, 93, 93, .34);
+            border-radius: 14px;
+            background: #171116;
+            color: var(--text);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+            font-size: 12px;
+            line-height: 1.55;
+            text-align: center;
+            opacity: 0;
+            transform: translate(-50%, 14px);
+            pointer-events: none;
+            transition: opacity .25s var(--ease), transform .25s var(--ease);
+        }
+        .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+        .toast--success { border-color: rgba(83, 214, 139, .34); }
 
         .svg-sprite {
             position: absolute;
@@ -3667,6 +3742,7 @@
                 <div class="footer-bottom-links">
                     <a href="#catalog">Каталог</a>
                     <a href="#contact">Связаться</a>
+                    <button type="button" data-privacy-open>Политика конфиденциальности</button>
                     <a href="admin.html" rel="nofollow">Управление магазином</a>
                     <span data-contact-address>Ленинский проспект, 62/1</span>
                 </div>
@@ -3742,6 +3818,10 @@
                         </select>
                         <span class="field-error">Выберите способ получения</span>
                     </div>
+                    <div class="field field--full">
+                        <label for="orderComment">Комментарий <span style="text-transform:none;letter-spacing:0;color:var(--dim);font-weight:400">— необязательно</span></label>
+                        <textarea id="orderComment" name="comment" rows="2" placeholder="Например: нужен самовывоз сегодня или уточните состояние"></textarea>
+                    </div>
                 </div>
 
                 <button class="btn btn--primary btn--block" type="submit">
@@ -3761,6 +3841,69 @@
             </div>
         </div>
     </div>
+
+    <!-- ============================================================
+         ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ
+         ============================================================ -->
+    <div class="modal privacy-modal" id="privacyModal" aria-hidden="true">
+        <div class="modal-backdrop" data-privacy-close></div>
+        <div class="modal-dialog privacy-dialog" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+            <button class="modal-close" type="button" data-privacy-close aria-label="Закрыть политику конфиденциальности">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+
+            <span class="modal-kicker">Документы</span>
+            <h2 class="modal-title" id="privacyTitle">Политика конфиденциальности</h2>
+
+            <div class="privacy-body">
+                <p>Настоящая политика описывает, как магазин «<span data-store-name>Ретро</span>» собирает, использует и защищает персональные данные посетителей сайта.</p>
+
+                <h3>1. Оператор данных</h3>
+                <p>Оператор: магазин «<span data-store-name>Ретро</span>», адрес: <span data-contact-address>Ленинский проспект, 62/1</span>.</p>
+                <p>Телефон: <a data-contact-phone-link href="tel:+79262217420"><span data-contact-phone>8 926 221 7420</span></a><br>
+                    Email: <a data-contact-email-link href="mailto:hello@retro.ru"><span data-contact-email>hello@retro.ru</span></a></p>
+
+                <h3>2. Какие данные мы собираем</h3>
+                <p>Через формы на сайте мы получаем данные, которые вы указываете самостоятельно:</p>
+                <ul>
+                    <li>имя;</li>
+                    <li>номер телефона;</li>
+                    <li>выбранный способ связи;</li>
+                    <li>комментарий к заявке и сведения о товаре, если вы оставляете заявку из карточки.</li>
+                </ul>
+                <p>Мы не запрашиваем паспортные данные, сведения о здоровье и другие чувствительные категории данных.</p>
+
+                <h3>3. Зачем нужны данные</h3>
+                <p>Данные используются только для обработки заявки: чтобы связаться с вами, уточнить наличие и состояние товара, согласовать время визита или условия получения. Мы не используем их для рекламных рассылок без отдельного согласия.</p>
+
+                <h3>4. Правовое основание</h3>
+                <p>Обработка выполняется на основании вашего согласия, которое вы подтверждаете, отправляя форму с данными. Согласие можно отозвать, обратившись по контактам оператора.</p>
+
+                <h3>5. Хранение и защита</h3>
+                <p>Заявки сохраняются в облачной базе Firebase Firestore (Google) и доступны только сотрудникам магазина. Доступ к административной панели защищён паролем. Мы храним данные не дольше, чем нужно для обработки заявки, либо до вашего запроса об удалении.</p>
+
+                <h3>6. Передача третьим лицам</h3>
+                <p>Мы не продаём и не передаём ваши контакты третьим лицам. Технический доступ к данным может иметь поставщик облачного сервиса Firebase исключительно для обеспечения работы сайта.</p>
+
+                <h3>7. Ваши права</h3>
+                <p>Вы можете запросить информацию об обработке своих данных, их уточнение или удаление. Для этого позвоните по телефону <a data-contact-phone-link href="tel:+79262217420"><span data-contact-phone>8 926 221 7420</span></a> или напишите на <a data-contact-email-link href="mailto:hello@retro.ru"><span data-contact-email>hello@retro.ru</span></a>.</p>
+
+                <h3>8. Cookie и локальное хранилище</h3>
+                <p>Сайт может использовать локальное хранилище браузера для сохранения настроек интерфейса и демонстрационных данных. Эти сведения не используются для идентификации личности и не передаются третьим лицам.</p>
+
+                <h3>9. Изменения политики</h3>
+                <p>Актуальная редакция всегда доступна на этой странице. При изменении порядка обработки данных мы обновим текст и дату редакции.</p>
+
+                <div class="privacy-note">
+                    Отправляя заявку, вы подтверждаете, что ознакомились с этой политикой и согласны на обработку указанных данных для ответа на обращение.
+                </div>
+                <p class="privacy-date">Редакция от 1 декабря 2026 года.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
     <!-- SVG-спрайт товарных заглушек. Можно заменить на реальные фото. -->
     <svg class="svg-sprite" aria-hidden="true" focusable="false">
         <defs>
@@ -4069,28 +4212,45 @@
             });
 
             /* ---------- 4. Отправка заявки ---------- */
-            const FORM_ENDPOINT = ''; // Сюда можно вставить URL Formspree, Getform или своего API
+            const toast = $('#toast');
+            let toastTimer = 0;
 
-            const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            const showToast = (message, type = 'error') => {
+                if (!toast) return;
+                toast.textContent = message;
+                toast.classList.toggle('toast--success', type === 'success');
+                toast.classList.add('is-visible');
+                window.clearTimeout(toastTimer);
+                toastTimer = window.setTimeout(() => {
+                    toast.classList.remove('is-visible');
+                }, 6000);
+            };
 
-            const sendLead = async (payload) => {
-                if (!FORM_ENDPOINT) {
-                    // Демо-режим: имитируем запрос. Для реальной отправки заполните FORM_ENDPOINT.
-                    await wait(700);
-                    return { ok: true, demo: true };
+            const getContactPhone = () => {
+                const phoneNode = document.querySelector('[data-contact-phone]');
+                const phone = phoneNode ? phoneNode.textContent.trim() : '';
+                return phone || '8 926 221 7420';
+            };
+
+            const submitRequest = async (form, extra = {}) => {
+                const values = Object.fromEntries(new FormData(form).entries());
+
+                if (!window.RetroRequests || typeof window.RetroRequests.create !== 'function') {
+                    throw new Error('Модуль заявок не загрузился.');
                 }
 
-                const response = await fetch(FORM_ENDPOINT, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
+                return window.RetroRequests.create({
+                    name: values.name,
+                    phone: values.phone,
+                    contactMethod: values.delivery || values.contactMethod,
+                    comment: values.comment,
+                    ...extra
                 });
+            };
 
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                return response.json().catch(() => ({ ok: true }));
+            const notifyRequestError = (error) => {
+                console.error('Не удалось отправить заявку:', error);
+                showToast('Не удалось отправить заявку. Попробуйте ещё раз или позвоните: ' + getContactPhone());
             };
 
             const setLoading = (button, isLoading) => {
@@ -4316,17 +4476,13 @@
 
                     setLoading(orderSubmit, true);
 
-                    const payload = {
-                        ...Object.fromEntries(new FormData(orderForm).entries()),
-                        product: modalName ? modalName.textContent : '',
-                        price: modalPrice ? modalPrice.textContent : '',
-                        source: 'Карточка товара',
-                        page: window.location.href,
-                        sentAt: new Date().toISOString()
-                    };
-
                     try {
-                        await sendLead(payload);
+                        await submitRequest(orderForm, {
+                            product: modalName ? modalName.textContent : '',
+                            price: modalPrice ? modalPrice.textContent : '',
+                            source: 'Карточка товара',
+                            page: window.location.href
+                        });
                         orderForm.classList.add('is-hidden');
                         if (orderSuccess) {
                             orderSuccess.classList.add('is-visible');
@@ -4334,8 +4490,7 @@
                             orderSuccess.focus({ preventScroll: true });
                         }
                     } catch (error) {
-                        console.error('Не удалось отправить заявку:', error);
-                        window.alert('Не удалось отправить заявку. Позвоните нам: ' + currentStoreSettings.phone);
+                        notifyRequestError(error);
                     } finally {
                         setLoading(orderSubmit, false);
                     }
@@ -4362,15 +4517,11 @@
                     const submitButton = contactForm.querySelector('[type="submit"]');
                     setLoading(submitButton, true);
 
-                    const payload = {
-                        ...Object.fromEntries(new FormData(contactForm).entries()),
-                        source: 'Форма внизу страницы',
-                        page: window.location.href,
-                        sentAt: new Date().toISOString()
-                    };
-
                     try {
-                        await sendLead(payload);
+                        await submitRequest(contactForm, {
+                            source: 'Форма внизу страницы',
+                            page: window.location.href
+                        });
                         contactForm.classList.add('is-hidden');
                         if (contactSuccess) {
                             contactSuccess.classList.add('is-visible');
@@ -4378,8 +4529,7 @@
                             contactSuccess.focus({ preventScroll: true });
                         }
                     } catch (error) {
-                        console.error('Не удалось отправить заявку:', error);
-                        window.alert('Не удалось отправить заявку. Позвоните нам: ' + currentStoreSettings.phone);
+                        notifyRequestError(error);
                     } finally {
                         setLoading(submitButton, false);
                     }
@@ -4394,6 +4544,74 @@
                     contactSuccess.classList.remove('is-visible');
                     const nameInput = $('#contactName');
                     if (nameInput) nameInput.focus();
+                });
+            }
+
+            /* ---------- 6.1. Политика конфиденциальности ---------- */
+            const privacyModal = $('#privacyModal');
+            const privacyOpenButtons = $$('[data-privacy-open]');
+            let privacyLastFocusedElement = null;
+
+            const openPrivacyModal = () => {
+                if (!privacyModal) return;
+
+                privacyLastFocusedElement = document.activeElement;
+                privacyModal.classList.add('is-open');
+                privacyModal.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('is-locked');
+
+                window.setTimeout(() => {
+                    const closeButton = $('.modal-close', privacyModal);
+                    if (closeButton) closeButton.focus();
+                }, 60);
+            };
+
+            const closePrivacyModal = () => {
+                if (!privacyModal || !privacyModal.classList.contains('is-open')) return;
+
+                privacyModal.classList.remove('is-open');
+                privacyModal.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('is-locked');
+
+                if (privacyLastFocusedElement && typeof privacyLastFocusedElement.focus === 'function') {
+                    privacyLastFocusedElement.focus();
+                }
+            };
+
+            privacyOpenButtons.forEach((button) => {
+                button.addEventListener('click', openPrivacyModal);
+            });
+
+            if (privacyModal) {
+                privacyModal.addEventListener('click', (event) => {
+                    if (event.target.closest('[data-privacy-close]')) closePrivacyModal();
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (!privacyModal.classList.contains('is-open')) return;
+
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        closePrivacyModal();
+                        return;
+                    }
+
+                    if (event.key !== 'Tab') return;
+
+                    const focusable = $$('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', privacyModal)
+                        .filter((element) => element.offsetParent !== null);
+
+                    if (!focusable.length) return;
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+
+                    if (event.shiftKey && document.activeElement === first) {
+                        event.preventDefault();
+                        last.focus();
+                    } else if (!event.shiftKey && document.activeElement === last) {
+                        event.preventDefault();
+                        first.focus();
+                    }
                 });
             }
 
@@ -4616,6 +4834,7 @@
         };
 
         const PRODUCTS_COLLECTION = 'products';
+        const REQUESTS_COLLECTION = 'requests';
         const STORE_SETTINGS_COLLECTION = 'settings';
         const STORE_SETTINGS_DOC = 'store';
         const DEFAULT_STORE_NAME = 'Ретро';
@@ -4636,6 +4855,8 @@
         const DEMO_SEED_MARKER = 'retro_products_seed_badges_v1';
         const DEMO_STORE_NAME_KEY = 'retro_store_name_v2';
         const DEMO_STORE_SETTINGS_KEY = 'retro_store_settings_v2';
+        const DEMO_REQUESTS_KEY = 'retro_requests_v1';
+        const MAX_DEMO_REQUESTS = 300;
         const FIREBASE_SDK_VERSION = '10.12.5';
         const PLACEHOLDER_MARKERS = ['ВСТАВЬТЕ', 'ВАШ_ПРОЕКТ', 'PASTE_', 'YOUR_'];
 
@@ -4957,6 +5178,75 @@
             .slice()
             .sort((first, second) => toTime(second.createdAt) - toTime(first.createdAt));
 
+        const sanitizeRequest = (input = {}) => ({
+            name: String(input.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 120),
+            phone: String(input.phone ?? '').trim().slice(0, 40),
+            contactMethod: String(input.contactMethod ?? '').trim().slice(0, 80),
+            comment: String(input.comment ?? '').trim().slice(0, 1500),
+            product: String(input.product ?? '').trim().slice(0, 160),
+            price: String(input.price ?? '').trim().slice(0, 40),
+            source: String(input.source ?? '').trim().slice(0, 80),
+            page: String(input.page ?? '').trim().slice(0, 500)
+        });
+
+        const readDemoRequests = () => {
+            try {
+                const raw = localStorage.getItem(DEMO_REQUESTS_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (error) {
+                console.warn('Не удалось прочитать демо-заявки:', error);
+                return [];
+            }
+        };
+
+        const writeDemoRequests = (items) => {
+            try {
+                localStorage.setItem(DEMO_REQUESTS_KEY, JSON.stringify(items.slice(0, MAX_DEMO_REQUESTS)));
+            } catch (error) {
+                console.warn('Не удалось сохранить демо-заявки:', error);
+                throw new Error('В хранилище браузера закончилось место.');
+            }
+        };
+
+        const createDemoRequestId = () => {
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                return window.crypto.randomUUID();
+            }
+            return 'req-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+        };
+
+        const createRequest = async (input = {}) => {
+            const request = sanitizeRequest(input);
+
+            if (!request.name || !request.phone) {
+                throw new Error('Заполните имя и телефон.');
+            }
+
+            if (isFirebaseConfigured()) {
+                const { db, collection, addDoc, serverTimestamp } = await loadFirebase();
+                await addDoc(collection(db, REQUESTS_COLLECTION), {
+                    ...request,
+                    createdAt: serverTimestamp()
+                });
+                return { ...request, createdAt: new Date().toISOString(), demo: false };
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 350));
+
+            const demoRequest = {
+                ...request,
+                id: createDemoRequestId(),
+                createdAt: new Date().toISOString()
+            };
+
+            writeDemoRequests([demoRequest, ...readDemoRequests()]);
+            return { ...demoRequest, demo: true };
+        };
+
+        window.RetroRequests = { create: createRequest };
+
         const writeDemoProducts = (products) => {
             try {
                 localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(products));
@@ -5021,7 +5311,9 @@
                         collection: firestoreModule.collection,
                         getDocs: firestoreModule.getDocs,
                         doc: firestoreModule.doc,
-                        getDoc: firestoreModule.getDoc
+                        getDoc: firestoreModule.getDoc,
+                        addDoc: firestoreModule.addDoc,
+                        serverTimestamp: firestoreModule.serverTimestamp
                     };
                 })().catch((error) => {
                     firebasePromise = null;

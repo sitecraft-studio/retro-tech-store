@@ -20,6 +20,7 @@
 - Демо-пароль: `admin123`
 - Товары и фото сохраняются только в текущем браузере.
 - Настройки магазина хранятся в `localStorage` под ключом `retro_store_settings_v2`.
+- Заявки с витрины сохраняются в `localStorage` под ключом `retro_requests_v1` и видны во вкладке «Заявки» админки.
 
 ## Возможности
 
@@ -27,7 +28,9 @@
 - Каталог с фильтрами: посуда, книги, пластинки, сувениры, значки, открытки, CD и DVD.
 - Галерея из нескольких фото в карточке товара (до 6 изображений, первое — обложка).
 - Оформление заказа и форма обратной связи.
+- Заявки с сайта и из карточек товаров сохраняются в Firestore и появляются во вкладке «Заявки» админки: дата, имя, телефон, способ связи и комментарий.
 - Админка: добавление, редактирование, удаление и дублирование товаров.
+- Политика конфиденциальности в подвале сайта — модальное окно с базовым текстом обработки персональных данных.
 - Загрузка фото через выбор файлов или drag-and-drop, выбор обложки. Фото сжимаются и сохраняются в Firestore как Base64.
 - Поиск по названию, фильтры по категории и видимости, сортировка по дате и цене.
 - Скрытие товаров с витрины без удаления.
@@ -38,12 +41,14 @@
 
 ## Подключение Firebase
 
-1. Создайте проект в [Firebase Console](https://console.firebase.google.com/).
-2. Включите **Authentication** (Email/Password) и **Firestore Database**. Firebase Storage не нужен.
-3. Создайте администратора с email `admin@retro.ru`.
-4. Скопируйте `firebaseConfig` из настроек проекта и вставьте значения в файл `firebase-config.js`. Оба HTML-файла читают ключи оттуда.
-5. Для работы на GitHub Pages добавьте домен `sitecraft-studio.github.io` в **Firebase Authentication → Settings → Authorized domains**. Если у сайта будет свой домен, добавьте и его (например, `retro-store.ru`).
-6. Опубликуйте правила Firestore:
+Проект уже настроен: ключи Firebase лежат в `firebase-config.js`, админ входит по email и паролю Firebase Authentication, а Firestore используется как основное хранилище. Firebase Storage не нужен.
+
+1. Если переносите сайт в другой проект, создайте его в [Firebase Console](https://console.firebase.google.com/).
+2. Включите **Authentication** (Email/Password) и **Firestore Database**.
+3. Создайте администратора с email `admin@retro.ru` или замените email в правилах ниже.
+4. Скопируйте `firebaseConfig` из настроек проекта в файл `firebase-config.js`. Оба HTML-файла читают ключи оттуда.
+5. Для GitHub Pages и своего домена добавьте их в **Firebase Authentication → Settings → Authorized domains** (сейчас используется `retro-leninskiy.online`).
+6. Опубликуйте правила Firestore. Готовый файл — `firestore.rules`; его содержимое также продублировано ниже.
 
 ```js
 rules_version = '2';
@@ -59,13 +64,47 @@ service cloud.firestore {
       allow write: if request.auth != null
         && request.auth.token.email == 'admin@retro.ru';
     }
+    match /requests/{requestId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'phone', 'contactMethod', 'comment',
+          'product', 'price', 'source', 'page', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 5
+        && request.resource.data.phone.size() <= 40
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if request.auth != null
+        && request.auth.token.email == 'admin@retro.ru';
+      allow update: if false;
+    }
   }
 }
 ```
 
 Фото хранятся в тех же документах `products` в полях `image` и `imageUrls`, поэтому отдельных правил Storage не требуется.
 
-После подключения Firebase админка переключится в облачный режим автоматически. Вход выполняется по email и паролю администратора из Firebase Authentication.
+> Важно: без опубликованного правила для `requests` форма на сайте не сможет сохранить заявку. После изменения правил обязательно нажмите **Publish** в Firebase Console.
+
+После подключения Firebase админка переключается в облачный режим автоматически. Вход выполняется по email и паролю администратора из Firebase Authentication. В демо-режиме (если вернуть заглушки в `firebase-config.js`) используется пароль `admin123`.
+
+## Заявки с сайта
+
+Форма «Оставить заявку» на витрине и форма в карточке товара отправляют документ в коллекцию `requests`:
+
+```text
+name, phone, contactMethod, comment, createdAt (serverTimestamp)
+product, price, source, page — необязательный контекст заявки
+```
+
+- После успешной отправки вместо формы показывается сообщение «Спасибо, мы свяжемся с вами».
+- При ошибке появляется уведомление с телефоном магазина, а введённые данные остаются в форме.
+- Админка загружает все заявки и сортирует их по дате: новые сверху. В карточке заявки видны дата и время, имя, кликабельный телефон, способ связи и комментарий.
+- Кнопка «Удалить» удаляет документ из Firestore после подтверждения.
+- Firestore может потребовать составной индекс, если сортировать на сервере; здесь сортировка выполняется в браузере, поэтому индекс не нужен.
+- Пока Firebase не подключён, заявки сохраняются в `localStorage` (`retro_requests_v1`) и доступны в админке в демо-режиме.
 
 ## Фотографии товаров
 
@@ -101,7 +140,8 @@ name, phone, email, address, hours, telegram, whatsapp, vk, max, updatedAt
 ## Структура
 
 ```text
-index.html         — витрина, каталог, модальное окно товара и формы
-admin.html         — вход, управление товарами, фото и настройками магазина
+index.html         — витрина, каталог, модальное окно товара, формы и политика конфиденциальности
+admin.html         — вход, управление товарами, заявками, фото и настройками магазина
 firebase-config.js — ключи Firebase и инструкция по настройке
+firestore.rules    — готовые правила безопасности Firestore
 ```

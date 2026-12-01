@@ -1370,6 +1370,193 @@
         .upload-status.is-success { color: var(--success); }
         .upload-status.is-error { color: var(--danger); }
 
+        /* ---------- Вкладки и заявки ---------- */
+        .admin-tabs {
+            display: inline-flex;
+            gap: 6px;
+            margin-bottom: 28px;
+            padding: 5px;
+            border: 1px solid rgba(35, 20, 70, .08);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .72);
+            box-shadow: 0 12px 30px rgba(76, 40, 150, .06);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .admin-tab {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: .01em;
+            transition: color .2s, background .2s, box-shadow .2s, transform .2s;
+        }
+        .admin-tab svg { width: 16px; height: 16px; flex: 0 0 auto; }
+        .admin-tab:hover { color: var(--accent); background: rgba(123, 47, 247, .06); transform: translateY(-1px); }
+        .admin-tab.is-active {
+            color: #fff;
+            background: linear-gradient(135deg, #9d5cff, var(--accent) 58%, #5b21b6);
+            box-shadow: 0 10px 22px rgba(123, 47, 247, .25), inset 0 1px 0 rgba(255, 255, 255, .3);
+        }
+        .admin-tab-count {
+            display: inline-grid;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            place-items: center;
+            border-radius: 999px;
+            background: rgba(123, 47, 247, .08);
+            color: var(--accent);
+            font-size: 9.5px;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .admin-tab.is-active .admin-tab-count {
+            background: rgba(255, 255, 255, .22);
+            color: #fff;
+        }
+        .admin-tab-panel { animation: admin-rise .45s var(--ease) both; }
+
+        .requests-stats {
+            width: min(100%, 390px);
+            grid-template-columns: repeat(2, minmax(140px, 1fr));
+        }
+        .requests-panel { margin-top: 26px; }
+        .requests-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 12px;
+            padding: 20px;
+            background: rgba(123, 47, 247, .02);
+        }
+        .request-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 18px;
+            border: 1px solid rgba(35, 20, 70, .08);
+            border-radius: 18px;
+            background: linear-gradient(180deg, #fff, #fbf9ff);
+            box-shadow: 0 12px 30px rgba(76, 40, 150, .05);
+            transition: border-color .2s, box-shadow .2s, transform .2s;
+        }
+        .request-card:hover {
+            border-color: rgba(123, 47, 247, .18);
+            box-shadow: 0 18px 40px rgba(76, 40, 150, .09);
+            transform: translateY(-1px);
+        }
+        .request-card.is-removing { opacity: .45; pointer-events: none; }
+        .request-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .request-person { min-width: 0; }
+        .request-name {
+            display: block;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: -.01em;
+        }
+        .request-date { display: block; margin-top: 4px; color: var(--dim); font-size: 10px; line-height: 1.45; }
+        .request-source {
+            display: inline-flex;
+            max-width: 140px;
+            overflow: hidden;
+            padding: 4px 8px;
+            border: 1px solid rgba(123, 47, 247, .14);
+            border-radius: 999px;
+            background: rgba(123, 47, 247, .05);
+            color: var(--accent);
+            font-size: 8.5px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .request-meta { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 0; }
+        .request-meta div { min-width: 0; }
+        .request-meta dt {
+            color: var(--dim);
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+        .request-meta dd {
+            margin: 3px 0 0;
+            overflow-wrap: anywhere;
+            color: var(--text);
+            font-size: 12px;
+        }
+        .request-phone { color: var(--accent); font-weight: 700; }
+        .request-phone:hover { text-decoration: underline; }
+        .request-comment {
+            margin: 0;
+            padding: 11px 12px;
+            border-radius: 12px;
+            background: rgba(123, 47, 247, .05);
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-line;
+        }
+        .request-comment--empty { color: var(--dim); font-style: italic; }
+        .request-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; }
+        .request-product {
+            min-width: 0;
+            overflow: hidden;
+            color: var(--dim);
+            font-size: 10px;
+            line-height: 1.5;
+            text-overflow: ellipsis;
+        }
+        .request-product strong { color: var(--muted); font-weight: 700; }
+        .requests-empty {
+            display: flex;
+            grid-column: 1 / -1;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 46px 20px;
+            color: var(--muted);
+            text-align: center;
+        }
+        .requests-empty-icon {
+            display: grid;
+            width: 54px;
+            height: 54px;
+            place-items: center;
+            border-radius: 16px;
+            background: rgba(123, 47, 247, .08);
+            color: var(--accent);
+        }
+        .requests-empty-icon svg { width: 26px; height: 26px; }
+        .requests-empty strong { color: var(--text); font-size: 13.5px; }
+        .requests-empty p { margin: 0; font-size: 11.5px; line-height: 1.6; }
+        .requests-empty .btn { margin-top: 8px; }
+        .requests-status { margin: 0; padding: 0 20px; }
+        .requests-status:not(:empty) { padding-top: 12px; }
+        .requests-status.is-success { color: var(--success); }
+        .requests-status.is-error { color: var(--danger); }
+
+        @media (max-width: 720px) {
+            .admin-tabs { margin-bottom: 20px; }
+            .requests-stats { width: 100%; }
+            .requests-list { grid-template-columns: 1fr; padding: 14px; }
+        }
+        @media (max-width: 520px) {
+            .admin-tabs { display: flex; width: 100%; }
+            .admin-tab { flex: 1; padding: 10px 8px; }
+            .admin-tab svg { display: none; }
+            .request-head { flex-direction: column; gap: 7px; }
+            .request-source { max-width: 100%; }
+        }
+
         /* ---------- Анимации ---------- */
         @keyframes admin-blob {
             0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
@@ -1416,7 +1603,7 @@
 
             <span class="eyebrow">Панель управления</span>
             <h1 id="loginTitle">Вход в админ-панель</h1>
-            <p class="login-sub" id="loginSub">Введите пароль администратора, чтобы добавлять, редактировать и удалять товары магазина.</p>
+            <p class="login-sub" id="loginSub">Введите email и пароль администратора, чтобы управлять каталогом и заявками.</p>
 
             <form class="login-form" id="loginForm" novalidate>
                 <div class="field" id="loginEmailField" hidden>
@@ -1486,6 +1673,20 @@
         </header>
 
         <main class="admin-main">
+            <nav class="admin-tabs" aria-label="Разделы админ-панели">
+                <button class="admin-tab is-active" type="button" data-admin-tab="catalog" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+                    Каталог
+                    <span class="admin-tab-count" id="catalogTabCount">0</span>
+                </button>
+                <button class="admin-tab" type="button" data-admin-tab="requests" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 4v-15Z"/><path d="M8 9h8M8 12.5h5"/></svg>
+                    Заявки
+                    <span class="admin-tab-count" id="requestsTabCount">0</span>
+                </button>
+            </nav>
+
+            <div class="admin-tab-panel" id="catalogPanel" data-admin-panel="catalog">
             <section class="admin-hero" aria-labelledby="adminTitle">
                 <div>
                     <span class="eyebrow">Управление каталогом</span>
@@ -1683,7 +1884,7 @@
                                                 <path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>
                                             </svg>
                                             <span class="file-drop-text">
-                                                <strong>Выбрать фото с компьютера</strong>
+                                                <strong>Выбрать фото</strong>
                                                 <small>Можно выбрать сразу несколько файлов или перетащить их сюда</small>
                                             </span>
                                         </label>
@@ -1788,6 +1989,48 @@
                     <p class="table-note" id="tableNote">Проверяем данные каталога…</p>
                 </section>
             </div>
+            </div>
+
+            <div class="admin-tab-panel" id="requestsPanel" data-admin-panel="requests" hidden>
+                <section class="admin-hero requests-hero" aria-labelledby="requestsTitle">
+                    <div>
+                        <span class="eyebrow">Обратная связь</span>
+                        <h1 id="requestsTitle">Заявки с сайта</h1>
+                        <p>Все заявки из формы «Оставить заявку» и из карточек товаров. Сначала показываем новые — обновляйте список, чтобы увидеть свежие обращения.</p>
+                    </div>
+                    <div class="stats-grid requests-stats" aria-label="Сводка по заявкам">
+                        <div class="stat-card">
+                            <span id="requestsCount">0</span>
+                            <small>всего заявок</small>
+                        </div>
+                        <div class="stat-card stat-card--value">
+                            <span id="requestsTodayCount">0</span>
+                            <small>за сегодня</small>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel requests-panel" aria-labelledby="requestsListTitle">
+                    <div class="panel-head">
+                        <h2 id="requestsListTitle">Все заявки</h2>
+                        <div class="panel-head-actions">
+                            <span class="panel-hint" id="requestsModeHint">Новые сверху</span>
+                            <button class="btn btn--ghost btn--sm" id="requestsRefreshBtn" type="button">Обновить</button>
+                        </div>
+                    </div>
+                    <div class="requests-list" id="requestsList" aria-live="polite">
+                        <div class="requests-empty">
+                            <span class="requests-empty-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4v-15Z"/><path d="M8 9h8M8 12.5h5"/></svg>
+                            </span>
+                            <strong>Загружаем заявки…</strong>
+                            <p>Пожалуйста, подождите.</p>
+                        </div>
+                    </div>
+                    <p class="form-status requests-status" id="requestsStatus" role="status" aria-live="polite"></p>
+                    <p class="table-note" id="requestsNote">Заявки приходят из формы на витрине.</p>
+                </section>
+            </div>
 
         </main>
     </div>
@@ -1804,6 +2047,19 @@
             <div class="confirm-actions">
                 <button class="btn btn--ghost" type="button" data-confirm-close>Отмена</button>
                 <button class="btn btn--danger" type="button" id="confirmDeleteBtn">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="confirm-modal" id="requestConfirmModal" aria-hidden="true">
+        <div class="confirm-backdrop" data-request-confirm-close></div>
+        <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="requestConfirmTitle">
+            <h2 id="requestConfirmTitle">Удалить заявку?</h2>
+            <p>Заявка от <strong id="requestConfirmName">…</strong> будет удалена из списка. Это действие нельзя отменить.</p>
+            <p class="confirm-error" id="requestConfirmError" role="alert"></p>
+            <div class="confirm-actions">
+                <button class="btn btn--ghost" type="button" data-request-confirm-close>Отмена</button>
+                <button class="btn btn--danger" type="button" id="requestConfirmDeleteBtn">Удалить</button>
             </div>
         </div>
     </div>
@@ -1946,6 +2202,9 @@
         const DEMO_SESSION_KEY = 'sitecrafting_admin_demo_v1';
         const DEMO_STORE_NAME_KEY = 'retro_store_name_v2';
         const DEMO_STORE_SETTINGS_KEY = 'retro_store_settings_v2';
+        const REQUESTS_COLLECTION = 'requests';
+        const DEMO_REQUESTS_KEY = 'retro_requests_v1';
+        const MAX_DEMO_REQUESTS = 300;
         const FIREBASE_SDK_VERSION = '10.12.5';
         const PLACEHOLDER_MARKERS = ['ВСТАВЬТЕ', 'ВАШ_ПРОЕКТ', 'PASTE_', 'YOUR_'];
         const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
@@ -2269,6 +2528,86 @@
             .slice()
             .sort((first, second) => toTime(second.createdAt) - toTime(first.createdAt));
 
+        /* ---------- Заявки с витрины ---------- */
+        const requestDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        const normalizeRequest = (raw) => {
+            const source = raw && typeof raw === 'object' ? raw : {};
+
+            return {
+                id: String(source.id ?? ''),
+                name: String(source.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Без имени',
+                phone: String(source.phone ?? '').trim().slice(0, 40),
+                contactMethod: String(source.contactMethod ?? source.delivery ?? '').trim().slice(0, 80),
+                comment: String(source.comment ?? '').trim().slice(0, 1500),
+                product: String(source.product ?? '').trim().slice(0, 160),
+                price: String(source.price ?? '').trim().slice(0, 40),
+                source: String(source.source ?? '').trim().slice(0, 80),
+                page: String(source.page ?? '').trim().slice(0, 500),
+                createdAt: source.createdAt ?? null
+            };
+        };
+
+        const formatRequestDate = (value) => {
+            const time = toTime(value);
+            if (!time) return 'Дата не указана';
+            try {
+                return requestDateFormatter.format(new Date(time));
+            } catch (error) {
+                return 'Дата не указана';
+            }
+        };
+
+        const isRequestToday = (value) => {
+            const time = toTime(value);
+            if (!time) return false;
+            const date = new Date(time);
+            const now = new Date();
+            return date.getFullYear() === now.getFullYear()
+                && date.getMonth() === now.getMonth()
+                && date.getDate() === now.getDate();
+        };
+
+        const getPhoneHref = (value) => {
+            const digits = String(value ?? '').replace(/\D/g, '');
+            if (digits.length < 5) return '';
+            if (digits.length === 11 && digits.startsWith('8')) return 'tel:+7' + digits.slice(1);
+            if (digits.length === 10) return 'tel:+7' + digits;
+            return 'tel:+' + digits;
+        };
+
+        const sortRequests = (items) => items
+            .slice()
+            .sort((first, second) => toTime(second.createdAt) - toTime(first.createdAt));
+
+        const readDemoRequests = () => {
+            try {
+                const raw = localStorage.getItem(DEMO_REQUESTS_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? sortRequests(parsed.map(normalizeRequest)) : [];
+            } catch (error) {
+                console.warn('Не удалось прочитать демо-заявки:', error);
+                return [];
+            }
+        };
+
+        const writeDemoRequests = (items) => {
+            try {
+                localStorage.setItem(DEMO_REQUESTS_KEY, JSON.stringify(items.slice(0, MAX_DEMO_REQUESTS)));
+                return true;
+            } catch (error) {
+                console.warn('Не удалось сохранить демо-заявки:', error);
+                return false;
+            }
+        };
+
         const writeDemoProducts = (items) => {
             try {
                 localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(items));
@@ -2368,6 +2707,15 @@
             }));
         };
 
+        const loadFirestoreRequests = async () => {
+            const { db, collection, getDocs } = await loadFirebase();
+            const snapshot = await getDocs(collection(db, REQUESTS_COLLECTION));
+            return sortRequests(snapshot.docs.map((documentSnapshot) => normalizeRequest({
+                ...documentSnapshot.data(),
+                id: documentSnapshot.id
+            })));
+        };
+
         const getFriendlyError = (error) => {
             const code = error && error.code ? error.code : '';
             if (code === 'permission-denied') return 'Нет доступа к данным. Войдите в админку заново.';
@@ -2449,6 +2797,22 @@
         const confirmProductName = $('#confirmProductName');
         const confirmError = $('#confirmError');
         const confirmDeleteBtn = $('#confirmDeleteBtn');
+        const catalogPanel = $('#catalogPanel');
+        const requestsPanel = $('#requestsPanel');
+        const adminTabButtons = $$('[data-admin-tab]');
+        const catalogTabCount = $('#catalogTabCount');
+        const requestsTabCount = $('#requestsTabCount');
+        const requestsList = $('#requestsList');
+        const requestsRefreshBtn = $('#requestsRefreshBtn');
+        const requestsStatus = $('#requestsStatus');
+        const requestsNote = $('#requestsNote');
+        const requestsModeHint = $('#requestsModeHint');
+        const requestsCount = $('#requestsCount');
+        const requestsTodayCount = $('#requestsTodayCount');
+        const requestConfirmModal = $('#requestConfirmModal');
+        const requestConfirmName = $('#requestConfirmName');
+        const requestConfirmError = $('#requestConfirmError');
+        const requestConfirmDeleteBtn = $('#requestConfirmDeleteBtn');
 
         let products = [];
         let pendingDelete = null;
@@ -2465,6 +2829,12 @@
         let isSavingStoreSettings = false;
         let isTableAction = false;
         let currentUser = null;
+        let requests = [];
+        let requestsLoaded = false;
+        let requestsLoading = false;
+        let pendingRequestDelete = null;
+        let isDeletingRequest = false;
+        let activeAdminTab = 'catalog';
 
         /* ---------- Настройки магазина ---------- */
         const sanitizeStoreName = (value) => {
@@ -2735,7 +3105,11 @@
             if (loginForm) loginForm.hidden = false;
             if (firstPasswordForm) firstPasswordForm.hidden = true;
             if (loginTitle) loginTitle.textContent = 'Вход в админ-панель';
-            if (loginSub) loginSub.textContent = 'Введите пароль администратора, чтобы добавлять, редактировать и удалять товары магазина.';
+            if (loginSub) {
+                loginSub.textContent = isFirebaseConfigured()
+                    ? 'Введите email и пароль администратора, чтобы управлять каталогом и заявками.'
+                    : 'Введите пароль администратора, чтобы управлять каталогом и заявками.';
+            }
             if (adminPassword) adminPassword.value = '';
             if (adminEmail) adminEmail.value = '';
             if (firstPasswordInput) firstPasswordInput.value = '';
@@ -2778,8 +3152,11 @@
             updateModeUI();
 
             if (!alreadyOpen) {
+                const initialTab = window.location.hash === '#requests' ? 'requests' : 'catalog';
+                setAdminTab(initialTab, { load: false });
                 loadStoreSettings();
                 loadProducts({ showLoading: true });
+                loadRequests({ showLoading: false });
                 window.setTimeout(() => {
                     if (productName) productName.focus();
                 }, 120);
@@ -3273,10 +3650,15 @@
                     sessionStorage.removeItem(DEMO_SESSION_KEY);
                     currentUser = null;
                     products = [];
+                    requests = [];
+                    requestsLoaded = false;
                     pendingDelete = null;
+                    pendingRequestDelete = null;
                     resetProductFormState();
                     renderTable([]);
                     updateStats();
+                    updateRequestsStats();
+                    setAdminTab('catalog', { load: false });
                     showLogin();
                 } catch (error) {
                     console.error('Ошибка выхода:', error);
@@ -3653,6 +4035,7 @@
 
         const updateStats = () => {
             if (productCount) productCount.textContent = String(products.length);
+            if (catalogTabCount) catalogTabCount.textContent = String(products.length);
             if (totalValue) {
                 const total = products.reduce((sum, product) => sum + (Number(product.price) || 0), 0);
                 totalValue.textContent = formatPrice(total);
@@ -3689,6 +4072,222 @@
                 products = [];
                 updateStats();
                 if (tableNote) tableNote.textContent = 'Не удалось загрузить список. Нажмите «Обновить» или обновите страницу.';
+            }
+        };
+
+        /* ---------- Заявки: загрузка, отрисовка и удаление ---------- */
+        const setRequestsStatus = (message, type = '') => {
+            if (!requestsStatus) return;
+            requestsStatus.textContent = message;
+            requestsStatus.classList.toggle('is-error', type === 'error');
+            requestsStatus.classList.toggle('is-success', type === 'success');
+        };
+
+        const updateRequestsStats = () => {
+            if (requestsCount) requestsCount.textContent = String(requests.length);
+            if (requestsTodayCount) {
+                requestsTodayCount.textContent = String(requests.filter((request) => isRequestToday(request.createdAt)).length);
+            }
+            if (requestsTabCount) requestsTabCount.textContent = String(requests.length);
+        };
+
+        const renderRequestsLoading = () => {
+            if (!requestsList) return;
+            requestsList.innerHTML = `
+                <div class="requests-empty">
+                    <span class="requests-empty-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4v-15Z"/><path d="M8 9h8M8 12.5h5"/></svg>
+                    </span>
+                    <strong>Загружаем заявки…</strong>
+                    <p>Получаем обращения с витрины.</p>
+                </div>`;
+        };
+
+        const renderRequestsError = (message) => {
+            if (!requestsList) return;
+            requestsList.innerHTML = `
+                <div class="requests-empty">
+                    <span class="requests-empty-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>
+                    </span>
+                    <strong>Не удалось загрузить заявки</strong>
+                    <p>${escapeHtml(message)}</p>
+                    <button class="btn btn--ghost btn--sm" type="button" data-requests-retry>Повторить</button>
+                </div>`;
+        };
+
+        const renderRequests = () => {
+            if (!requestsList) return;
+
+            updateRequestsStats();
+
+            if (!requests.length) {
+                requestsList.innerHTML = `
+                    <div class="requests-empty">
+                        <span class="requests-empty-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4v-15Z"/><path d="M8 9h8M8 12.5h5"/></svg>
+                        </span>
+                        <strong>Заявок пока нет</strong>
+                        <p>Отправьте заявку с витрины или из карточки товара — она появится здесь.</p>
+                        <button class="btn btn--ghost btn--sm" type="button" data-requests-retry>Обновить</button>
+                    </div>`;
+                return;
+            }
+
+            requestsList.innerHTML = requests.map((request) => {
+                const phoneHref = getPhoneHref(request.phone);
+                const phone = phoneHref
+                    ? `<a class="request-phone" href="${escapeHtml(phoneHref)}">${escapeHtml(request.phone)}</a>`
+                    : escapeHtml(request.phone || 'Не указан');
+                const comment = request.comment
+                    ? `<p class="request-comment">${escapeHtml(request.comment)}</p>`
+                    : '<p class="request-comment request-comment--empty">Комментарий не указан</p>';
+                const source = request.source
+                    ? `<span class="request-source" title="${escapeHtml(request.source)}">${escapeHtml(request.source)}</span>`
+                    : '';
+                const product = request.product
+                    ? `<div class="request-product"><strong>Товар:</strong> ${escapeHtml(request.product)}${request.price ? ' · ' + escapeHtml(request.price) : ''}</div>`
+                    : '<span></span>';
+                const time = toTime(request.createdAt);
+                const iso = time ? new Date(time).toISOString() : '';
+                const name = escapeHtml(request.name);
+                const id = escapeHtml(request.id);
+
+                return `
+                    <article class="request-card" data-request-id="${id}">
+                        <div class="request-head">
+                            <div class="request-person">
+                                <strong class="request-name">${name}</strong>
+                                <time class="request-date"${iso ? ` datetime="${iso}"` : ''}>${escapeHtml(formatRequestDate(request.createdAt))}</time>
+                            </div>
+                            ${source}
+                        </div>
+                        <dl class="request-meta">
+                            <div>
+                                <dt>Телефон</dt>
+                                <dd>${phone}</dd>
+                            </div>
+                            <div>
+                                <dt>Способ связи</dt>
+                                <dd>${escapeHtml(request.contactMethod || 'Не указан')}</dd>
+                            </div>
+                        </dl>
+                        ${comment}
+                        <div class="request-foot">
+                            ${product}
+                            <button class="btn btn--danger btn--sm js-delete-request" type="button" data-id="${id}" data-name="${name}">Удалить</button>
+                        </div>
+                    </article>`;
+            }).join('');
+        };
+
+        const setRequestsLoading = (loading) => {
+            requestsLoading = loading;
+            if (!requestsRefreshBtn) return;
+            requestsRefreshBtn.disabled = loading;
+            requestsRefreshBtn.classList.toggle('is-loading', loading);
+            requestsRefreshBtn.setAttribute('aria-busy', String(loading));
+        };
+
+        const loadRequests = async ({ showLoading = true } = {}) => {
+            if (!requestsList || requestsLoading) return;
+
+            if (showLoading || !requestsLoaded) renderRequestsLoading();
+            setRequestsLoading(true);
+            setRequestsStatus('');
+
+            try {
+                const loaded = isFirebaseConfigured()
+                    ? await loadFirestoreRequests()
+                    : readDemoRequests();
+
+                requests = sortRequests(loaded);
+                requestsLoaded = true;
+                renderRequests();
+
+                if (requestsNote) {
+                    requestsNote.textContent = isFirebaseConfigured()
+                        ? 'Заявки загружены из Firestore. Новые обращения показываются сверху.'
+                        : 'Демо-режим: заявки хранятся в localStorage браузера. После подключения Firebase они будут приходить в Firestore.';
+                }
+                if (requestsModeHint) {
+                    requestsModeHint.textContent = isFirebaseConfigured() ? 'Firestore · новые сверху' : 'Демо · новые сверху';
+                }
+            } catch (error) {
+                console.error('Не удалось загрузить заявки:', error);
+                requests = [];
+                updateRequestsStats();
+                renderRequestsError(getFriendlyError(error));
+                if (requestsNote) requestsNote.textContent = 'Не удалось загрузить заявки. Нажмите «Обновить» или обновите страницу.';
+            } finally {
+                setRequestsLoading(false);
+            }
+        };
+
+        const removeRequest = async (id) => {
+            if (!id) throw new Error('Не указан идентификатор заявки.');
+
+            if (isFirebaseConfigured()) {
+                const { db, doc, deleteDoc } = await loadFirebase();
+                await deleteDoc(doc(db, REQUESTS_COLLECTION, id));
+                return;
+            }
+
+            if (!writeDemoRequests(readDemoRequests().filter((request) => request.id !== id))) {
+                throw new Error('Не удалось удалить заявку: закончилось место в хранилище браузера.');
+            }
+        };
+
+        const openRequestConfirm = (request) => {
+            if (!requestConfirmModal || !request || !request.id) return;
+
+            pendingRequestDelete = { id: request.id, name: request.name };
+            if (requestConfirmName) requestConfirmName.textContent = request.name;
+            if (requestConfirmError) requestConfirmError.textContent = '';
+
+            requestConfirmModal.classList.add('is-open');
+            requestConfirmModal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('is-locked');
+
+            window.setTimeout(() => {
+                if (requestConfirmDeleteBtn) requestConfirmDeleteBtn.focus();
+            }, 60);
+        };
+
+        const closeRequestConfirm = () => {
+            if (!requestConfirmModal || !requestConfirmModal.classList.contains('is-open')) return;
+            if (isDeletingRequest) return;
+
+            requestConfirmModal.classList.remove('is-open');
+            requestConfirmModal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('is-locked');
+            pendingRequestDelete = null;
+            if (requestConfirmError) requestConfirmError.textContent = '';
+        };
+
+        const setDeletingRequest = (loading) => {
+            isDeletingRequest = loading;
+            if (!requestConfirmDeleteBtn) return;
+            requestConfirmDeleteBtn.disabled = loading;
+            requestConfirmDeleteBtn.classList.toggle('is-loading', loading);
+            requestConfirmDeleteBtn.setAttribute('aria-busy', String(loading));
+        };
+
+        const setAdminTab = (tab, { load = true } = {}) => {
+            const next = tab === 'requests' ? 'requests' : 'catalog';
+            activeAdminTab = next;
+
+            adminTabButtons.forEach((button) => {
+                const isActive = button.dataset.adminTab === next;
+                button.classList.toggle('is-active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+
+            if (catalogPanel) catalogPanel.hidden = next !== 'catalog';
+            if (requestsPanel) requestsPanel.hidden = next !== 'requests';
+
+            if (next === 'requests' && load) {
+                loadRequests({ showLoading: !requestsLoaded });
             }
         };
 
@@ -4197,8 +4796,68 @@
             });
         }
 
+        adminTabButtons.forEach((button) => {
+            button.addEventListener('click', () => setAdminTab(button.dataset.adminTab));
+        });
+
+        if (requestsRefreshBtn) {
+            requestsRefreshBtn.addEventListener('click', () => {
+                loadRequests({ showLoading: true });
+            });
+        }
+
+        if (requestsList) {
+            requestsList.addEventListener('click', (event) => {
+                const deleteButton = event.target.closest('.js-delete-request');
+                if (deleteButton) {
+                    const request = requests.find((item) => item.id === deleteButton.dataset.id);
+                    if (request) openRequestConfirm(request);
+                    return;
+                }
+
+                if (event.target.closest('[data-requests-retry]')) {
+                    loadRequests({ showLoading: true });
+                }
+            });
+        }
+
+        if (requestConfirmModal) {
+            requestConfirmModal.addEventListener('click', (event) => {
+                if (event.target.closest('[data-request-confirm-close]')) closeRequestConfirm();
+            });
+        }
+
+        if (requestConfirmDeleteBtn) {
+            requestConfirmDeleteBtn.addEventListener('click', async () => {
+                if (!pendingRequestDelete || isDeletingRequest) return;
+
+                const target = { ...pendingRequestDelete };
+                if (requestConfirmError) requestConfirmError.textContent = '';
+                setDeletingRequest(true);
+
+                try {
+                    await removeRequest(target.id);
+                    setDeletingRequest(false);
+                    closeRequestConfirm();
+                    requests = requests.filter((request) => request.id !== target.id);
+                    renderRequests();
+                    setRequestsStatus('Заявка от «' + target.name + '» удалена.', 'success');
+                } catch (error) {
+                    console.error('Не удалось удалить заявку:', error);
+                    if (requestConfirmError) requestConfirmError.textContent = getFriendlyError(error);
+                } finally {
+                    setDeletingRequest(false);
+                }
+            });
+        }
+
         document.addEventListener('keydown', (event) => {
             if (event.key !== 'Escape') return;
+            if (requestConfirmModal && requestConfirmModal.classList.contains('is-open')) {
+                event.preventDefault();
+                closeRequestConfirm();
+                return;
+            }
             if (confirmModal && confirmModal.classList.contains('is-open')) {
                 event.preventDefault();
                 closeConfirm();
