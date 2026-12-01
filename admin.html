@@ -2718,7 +2718,7 @@
 
         const getFriendlyError = (error) => {
             const code = error && error.code ? error.code : '';
-            if (code === 'permission-denied') return 'Нет доступа к данным. Войдите в админку заново.';
+            if (code === 'permission-denied') return 'Нет доступа к данным. Проверьте вход и правила Firestore.';
             if (code === 'unauthenticated') return 'Сессия истекла. Войдите в админку заново.';
             if (code === 'unavailable') return 'Сервис временно недоступен. Проверьте интернет и попробуйте снова.';
             if (code === 'failed-precondition') return 'Сервис ещё не готов к работе. Попробуйте позже.';
@@ -2727,6 +2727,13 @@
                 return 'Не удалось сохранить товар: фото слишком большие. Удалите часть фото и попробуйте снова.';
             }
             return error && error.message ? error.message : 'Неизвестная ошибка. Попробуйте ещё раз.';
+        };
+
+        const getRequestsError = (error) => {
+            if (error && error.code === 'permission-denied') {
+                return 'Нет доступа к коллекции requests. Опубликуйте правила Firestore из файла firestore.rules.';
+            }
+            return getFriendlyError(error);
         };
 
         /* ---------- Ссылки на элементы ---------- */
@@ -4217,7 +4224,7 @@
                 console.error('Не удалось загрузить заявки:', error);
                 requests = [];
                 updateRequestsStats();
-                renderRequestsError(getFriendlyError(error));
+                renderRequestsError(getRequestsError(error));
                 if (requestsNote) requestsNote.textContent = 'Не удалось загрузить заявки. Нажмите «Обновить» или обновите страницу.';
             } finally {
                 setRequestsLoading(false);
@@ -4844,7 +4851,7 @@
                     setRequestsStatus('Заявка от «' + target.name + '» удалена.', 'success');
                 } catch (error) {
                     console.error('Не удалось удалить заявку:', error);
-                    if (requestConfirmError) requestConfirmError.textContent = getFriendlyError(error);
+                    if (requestConfirmError) requestConfirmError.textContent = getRequestsError(error);
                 } finally {
                     setDeletingRequest(false);
                 }
